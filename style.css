@@ -221,20 +221,31 @@ html, body {
     cursor: pointer;
 }
 
+/* botões grandes de ação na tela do jogo (pular à esquerda, laser à direita) */
+#botao-pular,
 #botao-laser {
     position: absolute;
     bottom: 12px;
-    right: 12px;
     min-width: 80px;
     min-height: 50px;
     border: none;
     border-radius: 10px;
-    background: var(--cor-vida);
     color: #fff;
     font-size: 1.1rem;
     font-weight: bold;
     z-index: 6;
     cursor: pointer;
+    touch-action: manipulation;
+}
+
+#botao-pular {
+    left: 12px;
+    background: var(--cor-botao);
+}
+
+#botao-laser {
+    right: 12px;
+    background: var(--cor-vida);
 }
 
 /* ===================== AVISO: GIRAR O CELULAR =====================

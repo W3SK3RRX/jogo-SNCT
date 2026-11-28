@@ -737,6 +737,7 @@ function ligarControles() {
 
     document.getElementById('toque-esquerda').addEventListener('click', pular);
     document.getElementById('toque-direita').addEventListener('click', dispararLaser);
+    document.getElementById('botao-pular').addEventListener('click', pular);
     document.getElementById('botao-laser').addEventListener('click', dispararLaser);
 }
 

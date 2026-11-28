@@ -13,7 +13,7 @@ instalar nada. Funciona no notebook, no celular e no computador do estande.
 
 | Ação | Teclado | Toque / mouse | Controle USB/Bluetooth |
 |---|---|---|---|
-| Pular | Espaço, ↑ ou W | Tocar na metade esquerda da tela | Botão A (Xbox) / Cross (PlayStation) |
+| Pular | Espaço, ↑ ou W | Botão "PULAR" ou metade esquerda da tela | Botão A (Xbox) / Cross (PlayStation) |
 | Laser (só na fase 5) | X ou Enter | Botão "LASER" ou metade direita da tela | Botão X (Xbox) / Square (PlayStation) |
 | Pausar | P ou Esc | Botão de pausa (canto superior direito) | Start / Options |
 

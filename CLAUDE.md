@@ -61,7 +61,7 @@ Duração alvo de uma partida completa: **3 a 4 minutos**.
 ### Controles
 | Ação | Teclado | Toque / mouse |
 |---|---|---|
-| Pular | Espaço, ↑ ou W | Tocar/clicar na metade **esquerda** da tela |
+| Pular | Espaço, ↑ ou W | Botão "PULAR" na tela ou tocar na metade **esquerda** |
 | Laser (só fase 5) | X ou Enter | Botão "LASER" na tela ou tocar na metade **direita** |
 | Pausar | P ou Esc | Botão de pausa no canto |
 
