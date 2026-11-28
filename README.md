@@ -17,6 +17,12 @@ instalar nada. Funciona no notebook, no celular e no computador do estande.
 | Laser (só na fase 5) | X ou Enter | Botão "LASER" ou metade direita da tela | Botão X (Xbox) / Square (PlayStation) |
 | Pausar | P ou Esc | Botão de pausa (canto superior direito) | Start / Options |
 
+No celular, ao apertar "Jogar"/"Tentar de novo"/"Jogar de novo" o jogo também
+pede pro navegador entrar em **tela cheia** (função `tentarTelaCheia` em
+`js/jogo.js`), escondendo a barra de endereço e sobrando mais espaço pro
+jogo. Em navegadores que não suportam isso (ex: Safari do iPhone), o jogo
+simplesmente continua normal, sem tela cheia.
+
 O controle é lido pela **Gamepad API** do navegador (`js/jogo.js`, função
 `lerControleDeJogo`), que já vem pronta em qualquer navegador moderno —
 não precisa instalar driver nem biblioteca. Basta ligar o controle no

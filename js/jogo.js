@@ -741,6 +741,20 @@ function ligarControles() {
     document.getElementById('botao-laser').addEventListener('click', dispararLaser);
 }
 
+// Pede pro navegador esconder a própria barra (endereço/status) e usar a
+// tela toda. Só funciona chamada na hora de um toque/clique de verdade
+// (regra do navegador), por isso é chamada dentro dos botões de "Jogar".
+// Em alguns navegadores (como o Safari do iPhone) isso não é suportado;
+// nesse caso não acontece nada e o jogo continua normal.
+function tentarTelaCheia() {
+    var elemento = document.documentElement;
+    if (elemento.requestFullscreen) {
+        elemento.requestFullscreen().catch(function () {
+            // navegador recusou ou não suporta: segue o jogo sem tela cheia
+        });
+    }
+}
+
 // =====================================================================
 // INICIALIZAÇÃO
 // =====================================================================

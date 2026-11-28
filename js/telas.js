@@ -277,6 +277,7 @@ function mostrarCreditos(telaDeOrigem) {
 // -----------------------------------------------------------------------
 function ligarBotoesDeTela() {
     document.getElementById('botao-jogar').onclick = function () {
+        tentarTelaCheia();
         iniciarNovoJogo();
     };
 
@@ -307,6 +308,7 @@ function ligarBotoesDeTela() {
     };
 
     document.getElementById('botao-tentar-de-novo').onclick = function () {
+        tentarTelaCheia();
         tentarDeNovo();
     };
 
@@ -315,6 +317,7 @@ function ligarBotoesDeTela() {
     };
 
     document.getElementById('botao-jogar-de-novo').onclick = function () {
+        tentarTelaCheia();
         iniciarNovoJogo();
     };
 
