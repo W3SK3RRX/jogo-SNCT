@@ -40,6 +40,7 @@ html, body {
 /* ===================== TELAS (ocupam a tela toda) ===================== */
 .tela {
     min-height: 100vh;
+    min-height: 100dvh; /* mais confiável no celular (a barra do navegador muda a altura real) */
     width: 100%;
     display: flex;
     flex-direction: column;
@@ -107,7 +108,13 @@ html, body {
 
 #area-canvas {
     position: relative;
+    /* a largura não pode deixar a altura (largura * 450/800) maior que a
+       tela: por isso ela também é travada pela altura disponível, não só
+       por "width: 100%". Isso é o que faltava pro celular deitado (pouca
+       altura de tela) encolher o canvas até ele caber inteiro. */
     width: 100%;
+    width: min(100%, calc(100vh * 800 / 450));
+    width: min(100%, calc(100dvh * 800 / 450));
     max-width: 900px;
     aspect-ratio: 800 / 450;
     margin: 0 auto;
