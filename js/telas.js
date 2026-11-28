@@ -109,6 +109,40 @@ function mostrarAvisoTemporario(texto, duracaoMs) {
     }, duracaoMs);
 }
 
+// Embaralha a ordem das opções de uma pergunta, para a resposta certa
+// não ficar sempre na mesma posição (em dados.js ela sempre vem primeiro).
+// Devolve uma pergunta nova; não mexe nos dados originais de dados.js.
+function embaralharOpcoes(pergunta) {
+    // monta uma lista de índices [0, 1, 2, ...] e embaralha ela
+    var indices = [];
+    for (var i = 0; i < pergunta.opcoes.length; i++) {
+        indices.push(i);
+    }
+    for (var j = indices.length - 1; j > 0; j--) {
+        var k = Math.floor(Math.random() * (j + 1));
+        var trocaTemp = indices[j];
+        indices[j] = indices[k];
+        indices[k] = trocaTemp;
+    }
+
+    // monta as opções na nova ordem e descobre pra onde foi a certa
+    var novasOpcoes = [];
+    var novaCerta = 0;
+    for (var m = 0; m < indices.length; m++) {
+        novasOpcoes.push(pergunta.opcoes[indices[m]]);
+        if (indices[m] === pergunta.certa) {
+            novaCerta = m;
+        }
+    }
+
+    return {
+        pergunta: pergunta.pergunta,
+        opcoes: novasOpcoes,
+        certa: novaCerta,
+        explicacao: pergunta.explicacao
+    };
+}
+
 // -----------------------------------------------------------------------
 // Monta e mostra o cartão de conquista com a pergunta bônus da fase.
 // -----------------------------------------------------------------------
@@ -127,7 +161,7 @@ function mostrarCartaoConquista(indiceFase) {
 
     // sorteia uma pergunta entre as da fase
     var indiceSorteado = Math.floor(Math.random() * fase.perguntas.length);
-    perguntaAtual = fase.perguntas[indiceSorteado];
+    perguntaAtual = embaralharOpcoes(fase.perguntas[indiceSorteado]);
     perguntaJaRespondida = false;
     indiceOpcaoControle = 0; // reseta o destaque do controle (definido em jogo.js)
 
