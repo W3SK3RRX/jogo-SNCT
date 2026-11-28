@@ -1,0 +1,391 @@
+// =====================================================================
+// desenho.js
+// -----------------------------------------------------------------------
+// Funções que desenham tudo no canvas: cenário, personagem, obstáculos,
+// coletáveis, itens do marco, pacientes e o laser.
+// Nenhuma função aqui muda o estado do jogo, elas só desenham o que
+// o jogo.js manda desenhar.
+// =====================================================================
+
+// Tamanho lógico do jogo (resolução fixa, depois é escalado com CSS)
+var LARGURA_JOGO = 800;
+var ALTURA_JOGO = 450;
+
+// Altura em que fica o "chão" (onde os pés da Patricia tocam)
+var CHAO_Y = 370;
+
+// -----------------------------------------------------------------------
+// Função auxiliar: constrói o contorno de um retângulo com cantos
+// arredondados (sem desenhar ainda). Serve de base tanto para preencher
+// quanto para só contornar a forma.
+// -----------------------------------------------------------------------
+function tracarRetanguloArredondado(ctx, x, y, largura, altura, raio) {
+    ctx.beginPath();
+    ctx.moveTo(x + raio, y);
+    ctx.lineTo(x + largura - raio, y);
+    ctx.arcTo(x + largura, y, x + largura, y + raio, raio);
+    ctx.lineTo(x + largura, y + altura - raio);
+    ctx.arcTo(x + largura, y + altura, x + largura - raio, y + altura, raio);
+    ctx.lineTo(x + raio, y + altura);
+    ctx.arcTo(x, y + altura, x, y + altura - raio, raio);
+    ctx.lineTo(x, y + raio);
+    ctx.arcTo(x, y, x + raio, y, raio);
+    ctx.closePath();
+}
+
+// Desenha (preenche) um retângulo com cantos arredondados, usando a cor
+// que já estiver em ctx.fillStyle. Deixa as formas menos "quadradas".
+function retanguloArredondado(ctx, x, y, largura, altura, raio) {
+    tracarRetanguloArredondado(ctx, x, y, largura, altura, raio);
+    ctx.fill();
+}
+
+// -----------------------------------------------------------------------
+// Desenha o céu e as duas camadas de parallax (fundo distante e chão)
+// de acordo com o tipo de cenário da fase atual.
+// -----------------------------------------------------------------------
+function desenharFundo(ctx, tipoCenario, deslocFundo, deslocChao) {
+    // céu (cor muda conforme o cenário)
+    ctx.fillStyle = corDoCeu(tipoCenario);
+    ctx.fillRect(0, 0, LARGURA_JOGO, ALTURA_JOGO);
+
+    // nuvens ou estrelas no céu (só em cenários ao ar livre)
+    desenharElementosCeu(ctx, tipoCenario, deslocFundo);
+
+    // camada de fundo (mais lenta, mais longe)
+    desenharCamadaFundo(ctx, tipoCenario, deslocFundo);
+
+    // faixa de chão
+    ctx.fillStyle = cores.chaoDistante;
+    ctx.fillRect(0, CHAO_Y, LARGURA_JOGO, ALTURA_JOGO - CHAO_Y);
+    ctx.fillStyle = cores.chaoPerto;
+    ctx.fillRect(0, CHAO_Y + 18, LARGURA_JOGO, ALTURA_JOGO - CHAO_Y - 18);
+
+    // pequenas marcas no chão para dar sensação de movimento (camada rápida)
+    ctx.fillStyle = '#4a3626';
+    var espacamento = 60;
+    var x = -(deslocChao % espacamento);
+    while (x < LARGURA_JOGO) {
+        ctx.fillRect(x, CHAO_Y + 18, 30, 4);
+        x += espacamento;
+    }
+}
+
+// Escolhe a cor do céu de acordo com o cenário da fase
+function corDoCeu(tipoCenario) {
+    switch (tipoCenario) {
+        case 'harlem': return cores.ceuHarlem;
+        case 'escola': return cores.ceuEscola;
+        case 'hospital': return cores.ceuHospital;
+        case 'barreiras': return cores.ceuBarreiras;
+        case 'europa': return cores.ceuEuropa;
+        case 'clinica': return cores.ceuClinica;
+        default: return cores.ceuEscola;
+    }
+}
+
+// Decide o que colocar no céu: nuvens de dia, estrelas à noite (fase da
+// Europa) ou nada nos cenários internos (hospital e clínica)
+function desenharElementosCeu(ctx, tipoCenario, desloc) {
+    if (tipoCenario === 'europa') {
+        desenharEstrelas(ctx, desloc);
+    } else if (tipoCenario === 'harlem' || tipoCenario === 'escola' || tipoCenario === 'barreiras') {
+        desenharNuvens(ctx, desloc);
+    }
+}
+
+// Desenha algumas nuvens simples (cada uma é só 3 círculos agrupados)
+function desenharNuvens(ctx, desloc) {
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+    var espacamento = 260;
+    var x = -((desloc * 0.5) % espacamento);
+    while (x < LARGURA_JOGO) {
+        ctx.beginPath();
+        ctx.arc(x, 55, 16, 0, Math.PI * 2);
+        ctx.arc(x + 18, 47, 20, 0, Math.PI * 2);
+        ctx.arc(x + 38, 55, 16, 0, Math.PI * 2);
+        ctx.fill();
+        x += espacamento;
+    }
+}
+
+// Desenha estrelinhas no céu noturno (fase da Europa)
+function desenharEstrelas(ctx, desloc) {
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+    var espacamento = 90;
+    var alturas = [40, 70, 55, 90, 35];
+    var x = -((desloc * 0.3) % espacamento);
+    var indice = 0;
+    while (x < LARGURA_JOGO) {
+        ctx.fillRect(x, alturas[indice % alturas.length], 3, 3);
+        x += espacamento;
+        indice++;
+    }
+}
+
+// Desenha a camada de fundo (prédios, estantes, paredes, portas...)
+// repetindo um padrão simples que anda mais devagar que o chão.
+function desenharCamadaFundo(ctx, tipoCenario, desloc) {
+    var espacamento = 160;
+    var x = -(desloc % espacamento);
+
+    while (x < LARGURA_JOGO) {
+        switch (tipoCenario) {
+            case 'harlem':
+                desenharFundoHarlem(ctx, x);
+                break;
+            case 'escola':
+                desenharFundoEscola(ctx, x);
+                break;
+            case 'hospital':
+                desenharFundoHospital(ctx, x);
+                break;
+            case 'barreiras':
+                desenharFundoBarreiras(ctx, x);
+                break;
+            case 'europa':
+                desenharFundoEuropa(ctx, x);
+                break;
+            case 'clinica':
+                desenharFundoClinica(ctx, x);
+                break;
+        }
+        x += espacamento;
+    }
+}
+
+// prédios de tijolo com telhado e janelas
+function desenharFundoHarlem(ctx, x) {
+    ctx.fillStyle = cores.predio;
+    retanguloArredondado(ctx, x, 150, 110, CHAO_Y - 150, 6);
+    ctx.fillStyle = '#5c4330';
+    ctx.fillRect(x, 150, 110, 10);
+
+    ctx.fillStyle = cores.predioJanela;
+    retanguloArredondado(ctx, x + 15, 170, 20, 20, 3);
+    retanguloArredondado(ctx, x + 55, 170, 20, 20, 3);
+    retanguloArredondado(ctx, x + 15, 210, 20, 20, 3);
+    retanguloArredondado(ctx, x + 55, 210, 20, 20, 3);
+}
+
+// estante de livros / prédio da universidade
+function desenharFundoEscola(ctx, x) {
+    ctx.fillStyle = cores.predio;
+    retanguloArredondado(ctx, x, 190, 90, CHAO_Y - 190, 6);
+
+    ctx.fillStyle = cores.predioJanela;
+    ctx.fillRect(x + 15, 210, 60, 15);
+    ctx.fillRect(x + 15, 235, 60, 15);
+
+    // lombadas de livros (linhas verticais finas sobre as prateleiras)
+    ctx.fillStyle = '#8a6a4f';
+    for (var i = 0; i < 6; i++) {
+        ctx.fillRect(x + 17 + i * 10, 210, 2, 15);
+        ctx.fillRect(x + 17 + i * 10, 235, 2, 15);
+    }
+}
+
+// corredor de hospital: paredes claras com uma porta e uma cruz médica
+function desenharFundoHospital(ctx, x) {
+    ctx.fillStyle = cores.paredeHospital2;
+    retanguloArredondado(ctx, x, 190, 130, CHAO_Y - 190, 4);
+    ctx.fillStyle = cores.paredeHospital;
+    retanguloArredondado(ctx, x + 20, 230, 40, CHAO_Y - 230, 4);
+
+    ctx.fillStyle = '#e74c3c';
+    ctx.fillRect(x + 80, 210, 20, 6);
+    ctx.fillRect(x + 87, 203, 6, 20);
+}
+
+// prédio universitário com uma porta fechada ao fundo (as barreiras)
+function desenharFundoBarreiras(ctx, x) {
+    ctx.fillStyle = cores.predio;
+    retanguloArredondado(ctx, x, 170, 110, CHAO_Y - 170, 6);
+
+    ctx.fillStyle = cores.portaBarreira;
+    retanguloArredondado(ctx, x + 35, 260, 40, CHAO_Y - 260, 4);
+
+    ctx.fillStyle = '#d4af37';
+    ctx.beginPath();
+    ctx.arc(x + 68, 290, 3, 0, Math.PI * 2);
+    ctx.fill();
+}
+
+// prédios europeus: mais altos, escuros e com telhado pontudo
+function desenharFundoEuropa(ctx, x) {
+    ctx.fillStyle = '#2f3b5c';
+    retanguloArredondado(ctx, x, 120, 100, CHAO_Y - 120, 6);
+
+    ctx.beginPath();
+    ctx.moveTo(x, 120);
+    ctx.lineTo(x + 50, 95);
+    ctx.lineTo(x + 100, 120);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = cores.predioJanela;
+    retanguloArredondado(ctx, x + 15, 150, 15, 15, 2);
+    retanguloArredondado(ctx, x + 50, 150, 15, 15, 2);
+    retanguloArredondado(ctx, x + 15, 185, 15, 15, 2);
+    retanguloArredondado(ctx, x + 50, 185, 15, 15, 2);
+}
+
+// clínica moderna: paredes claras, um equipamento redondo e uma cruz médica
+function desenharFundoClinica(ctx, x) {
+    ctx.fillStyle = cores.clinicaParede;
+    retanguloArredondado(ctx, x, 200, 130, CHAO_Y - 200, 4);
+
+    ctx.fillStyle = cores.clinicaDetalhe;
+    ctx.beginPath();
+    ctx.arc(x + 65, 250, 18, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#e74c3c';
+    ctx.fillRect(x + 20, 220, 16, 5);
+    ctx.fillRect(x + 25, 215, 5, 16);
+}
+
+// -----------------------------------------------------------------------
+// Desenha um "sprite" feito de pixels: a grade é uma lista de textos,
+// onde cada linha é uma linha de pixels e cada caractere é uma cor da
+// paleta. Um ponto '.' quer dizer "não desenha nada ali" (transparente).
+// As posições são arredondadas pra não deixar frestas entre os pixels.
+// -----------------------------------------------------------------------
+function desenharSprite(ctx, grade, paleta, x, y, largura, altura) {
+    var linhas = grade.length;
+    var colunas = grade[0].length;
+
+    for (var linha = 0; linha < linhas; linha++) {
+        var y0 = Math.round((linha / linhas) * altura);
+        var y1 = Math.round(((linha + 1) / linhas) * altura);
+
+        for (var coluna = 0; coluna < colunas; coluna++) {
+            var caractere = grade[linha][coluna];
+            if (caractere === '.') {
+                continue;
+            }
+            var cor = paleta[caractere];
+            if (!cor) {
+                continue;
+            }
+
+            var x0 = Math.round((coluna / colunas) * largura);
+            var x1 = Math.round(((coluna + 1) / colunas) * largura);
+
+            ctx.fillStyle = cor;
+            ctx.fillRect(x + x0, y + y0, x1 - x0, y1 - y0);
+        }
+    }
+}
+
+// -----------------------------------------------------------------------
+// Desenha a Patricia (personagem principal) em pixel art.
+// faseIndice: número da fase atual (a partir da fase 1 ela usa jaleco)
+// tempoInvencivel: > 0 enquanto ela está invencível (faz ela piscar)
+// -----------------------------------------------------------------------
+function desenharPersonagem(ctx, patricia, faseIndice, tempoInvencivel) {
+    // enquanto invencível, a personagem pisca (alterna visível/invisível)
+    if (tempoInvencivel > 0 && Math.floor(tempoInvencivel * 10) % 2 === 0) {
+        return;
+    }
+
+    // escolhe a pose: parada/pulando (pernas juntas) ou um dos 4 quadros
+    // do ciclo de corrida, de acordo com o tempo de animação
+    var sprite;
+    if (!patricia.noChao) {
+        sprite = sprites.patriciaPulo;
+    } else {
+        var quadros = [sprites.patriciaCorrida1, sprites.patriciaCorrida2, sprites.patriciaCorrida3, sprites.patriciaCorrida4];
+        var indice = Math.floor(patricia.animacaoPerna / (Math.PI / 2)) % quadros.length;
+        sprite = quadros[indice];
+    }
+
+    // a cor da roupa muda a partir da fase 2 (jaleco branco)
+    paletaPatricia.r = faseIndice >= 1 ? cores.jaleco : cores.roupaFase1;
+
+    desenharSprite(ctx, sprite.grade, sprite.paleta, patricia.x, patricia.y, PATRICIA_LARGURA, PATRICIA_ALTURA);
+}
+
+// -----------------------------------------------------------------------
+// Desenha um obstáculo, usando o sprite de pixel art guardado em
+// dados.js (a chave é o mesmo texto usado em obstaculo.tipo).
+// -----------------------------------------------------------------------
+function desenharObstaculo(ctx, obstaculo) {
+    var sprite = sprites[obstaculo.tipo];
+    if (!sprite) {
+        return;
+    }
+    desenharSprite(ctx, sprite.grade, sprite.paleta, obstaculo.x, obstaculo.y, obstaculo.largura, obstaculo.altura);
+}
+
+// -----------------------------------------------------------------------
+// Desenha um coletável, usando o sprite de pixel art correspondente.
+// -----------------------------------------------------------------------
+function desenharColetavel(ctx, coletavel) {
+    var sprite;
+    switch (coletavel.tipo) {
+        case 'estrela': sprite = sprites.estrela; break;
+        case 'livro': sprite = sprites.livro; break;
+        case 'anotacao': sprite = sprites.livro; break; // mesmo desenho do livro
+        case 'oculos': sprite = sprites.oculos; break;
+        default: sprite = sprites.coletavelPadrao;
+    }
+    desenharSprite(ctx, sprite.grade, sprite.paleta, coletavel.x, coletavel.y, coletavel.largura, coletavel.altura);
+}
+
+// -----------------------------------------------------------------------
+// Desenha o item do marco (a mesma medalha em todas as fases)
+// -----------------------------------------------------------------------
+function desenharItemMarco(ctx, item) {
+    var sprite = sprites.itemMarco;
+    desenharSprite(ctx, sprite.grade, sprite.paleta, item.x, item.y, item.largura, item.altura);
+
+    // escreve "CHEGADA" acima da medalha, pra avisar que é pra pular NELA
+    // (pra pegar), e não pular por cima dela
+    var centroX = item.x + item.largura / 2;
+    var textoY = item.y - 10;
+
+    ctx.font = 'bold 14px Arial';
+    ctx.textAlign = 'center';
+
+    ctx.strokeStyle = cores.texto; // contorno escuro, pra ler em qualquer fundo
+    ctx.lineWidth = 3;
+    ctx.strokeText('CHEGADA', centroX, textoY);
+
+    ctx.fillStyle = cores.destaque;
+    ctx.fillText('CHEGADA', centroX, textoY);
+}
+
+// -----------------------------------------------------------------------
+// Desenha um paciente da fase 5 (com os olhos embaçados ou curados)
+// -----------------------------------------------------------------------
+function desenharPaciente(ctx, paciente) {
+    var sprite = paciente.curado ? sprites.pacienteCurado : sprites.pacienteEmbacado;
+    desenharSprite(ctx, sprite.grade, sprite.paleta, paciente.x, paciente.y, paciente.largura, paciente.altura);
+}
+
+// -----------------------------------------------------------------------
+// Desenha o feixe de laser (fase 5), com um brilho ao redor do núcleo
+// -----------------------------------------------------------------------
+function desenharLaser(ctx, laser) {
+    // brilho externo (mais fraco e um pouco maior que o feixe)
+    ctx.fillStyle = 'rgba(255, 59, 59, 0.4)';
+    ctx.fillRect(laser.x - 2, laser.y - 3, laser.largura + 4, laser.altura + 6);
+
+    // núcleo do feixe
+    ctx.fillStyle = cores.laser;
+    ctx.fillRect(laser.x, laser.y, laser.largura, laser.altura);
+
+    // linha clara no meio, para parecer mais intenso
+    ctx.fillStyle = '#fff2b0';
+    ctx.fillRect(laser.x, laser.y + laser.altura / 2 - 1, laser.largura, 2);
+}
+
+// -----------------------------------------------------------------------
+// Desenha um "flash" branco por cima de tudo (usado na transição da fase 4)
+// opacidade vai de 0 (transparente) a 1 (branco total)
+// -----------------------------------------------------------------------
+function desenharFlashTransicao(ctx, opacidade) {
+    ctx.fillStyle = 'rgba(255, 255, 255, ' + opacidade + ')';
+    ctx.fillRect(0, 0, LARGURA_JOGO, ALTURA_JOGO);
+}

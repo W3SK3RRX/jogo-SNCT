@@ -1,0 +1,457 @@
+/* =====================================================================
+   style.css
+   -----------------------------------------------------------------------
+   Estilos de todas as telas do jogo. As cores ficam em variáveis CSS
+   no topo do arquivo: quando chegarem as cores do site do grupo, é só
+   trocar os valores aqui (e em cores, no js/dados.js).
+   ===================================================================== */
+
+:root {
+    --cor-fundo-geral: #1b1f2e;
+    --cor-texto: #ffffff;
+    --cor-destaque: #ffcc00;
+    --cor-botao: #2d6cdf;
+    --cor-botao-hover: #1b4fb0;
+    --cor-botao-secundario: #444a5e;
+    --cor-vida: #e74c3c;
+    --cor-caixa: #262c40;
+    --cor-destaque-brilho: rgba(255, 204, 0, 0.35); /* brilho do selo/medalha do cartão de conquista */
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--cor-fundo-geral);
+    color: var(--cor-texto);
+    font-family: Arial, Helvetica, sans-serif;
+    overflow-x: hidden;
+}
+
+/* Esconde qualquer elemento que tenha essa classe */
+.escondida {
+    display: none !important;
+}
+
+/* ===================== TELAS (ocupam a tela toda) ===================== */
+.tela {
+    min-height: 100vh;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+}
+
+.titulo-jogo {
+    font-size: clamp(1.8rem, 6vw, 3rem);
+    margin-bottom: 4px;
+    color: var(--cor-destaque);
+}
+
+.subtitulo {
+    font-size: clamp(1rem, 3vw, 1.3rem);
+    margin-top: 0;
+    margin-bottom: 24px;
+}
+
+.controles-info {
+    max-width: 480px;
+    background: var(--cor-caixa);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin: 18px 0;
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+/* ===================== BOTÕES ===================== */
+.botao {
+    font-size: 1.1rem;
+    padding: 14px 28px;
+    min-height: 44px;
+    min-width: 44px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    margin: 8px;
+    color: var(--cor-texto);
+    background: var(--cor-botao);
+    touch-action: manipulation;
+}
+
+.botao:hover {
+    background: var(--cor-botao-hover);
+}
+
+.botao-grande {
+    font-size: 1.3rem;
+    padding: 16px 36px;
+}
+
+.botao-secundario {
+    background: var(--cor-botao-secundario);
+}
+
+/* ===================== TELA DO JOGO / CANVAS ===================== */
+#tela-jogo {
+    padding: 0;
+    justify-content: center;
+}
+
+#area-canvas {
+    position: relative;
+    width: 100%;
+    max-width: 900px;
+    aspect-ratio: 800 / 450;
+    margin: 0 auto;
+    background: #000;
+    touch-action: manipulation;
+}
+
+#canvas-jogo {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* áreas transparentes de toque (metade esquerda pula, direita atira laser) */
+.area-toque {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50%;
+    z-index: 5;
+}
+
+#toque-esquerda {
+    left: 0;
+}
+
+#toque-direita {
+    right: 0;
+}
+
+/* ===================== HUD ===================== */
+#hud {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    padding: 8px 12px;
+    font-size: clamp(0.8rem, 2.2vw, 1.1rem);
+    text-shadow: 1px 1px 2px #000;
+    pointer-events: none;
+    z-index: 4;
+}
+
+#hud-vidas {
+    display: flex;
+    gap: 4px;
+    font-size: 1.3rem;
+    color: var(--cor-vida);
+}
+
+#hud-ajudados {
+    color: var(--cor-destaque);
+}
+
+#barra-progresso-fundo {
+    width: 100%;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.25);
+    border-radius: 4px;
+    overflow: hidden;
+    order: 10;
+}
+
+#barra-progresso {
+    height: 100%;
+    width: 0%;
+    background: var(--cor-destaque);
+}
+
+#dica-inicial,
+#aviso-temporario {
+    position: absolute;
+    bottom: 14%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.55);
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: clamp(0.8rem, 2.5vw, 1.1rem);
+    z-index: 4;
+    pointer-events: none;
+}
+
+#botao-pausa {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 8px 14px;
+    border: none;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.5);
+    color: #fff;
+    font-size: 1rem;
+    z-index: 6;
+    cursor: pointer;
+}
+
+#botao-laser {
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    min-width: 80px;
+    min-height: 50px;
+    border: none;
+    border-radius: 10px;
+    background: var(--cor-vida);
+    color: #fff;
+    font-size: 1.1rem;
+    font-weight: bold;
+    z-index: 6;
+    cursor: pointer;
+}
+
+/* ===================== AVISO: GIRAR O CELULAR =====================
+   Fica escondido por padrão. Só liga no celular (tela estreita) quando
+   a orientação é vertical E a tela do jogo está ativa. Tudo feito com
+   CSS puro (media query + seletor de irmão "~"), sem precisar de JS. */
+#aviso-girar-celular {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.92);
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+    text-align: center;
+}
+
+.icone-girar {
+    font-size: 3rem;
+    margin-bottom: 8px;
+}
+
+@media (orientation: portrait) and (max-width: 820px) {
+    #tela-jogo:not(.escondida) ~ #aviso-girar-celular {
+        display: flex;
+    }
+}
+
+/* ===================== OVERLAYS (pausa e cartão) ===================== */
+.overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: radial-gradient(circle at 50% 35%, rgba(38, 44, 64, 0.92), rgba(8, 9, 16, 0.96));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 20;
+    padding: 16px;
+}
+
+.caixa-overlay {
+    background: var(--cor-caixa);
+    border-radius: 12px;
+    padding: 24px;
+    max-width: 480px;
+    width: 100%;
+    text-align: center;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+/* ---- cartão de conquista: visual de "plaqueta de medalha" ---- */
+.cartao-caixa {
+    position: relative;
+    border: 1px solid var(--cor-destaque-brilho);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+    animation: cartao-entrada 0.4s ease-out;
+}
+
+/* único momento animado do cartão: ele "surge" ao abrir */
+@keyframes cartao-entrada {
+    from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.94);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cartao-caixa {
+        animation: none;
+    }
+}
+
+/* medalha: o mesmo desenho pixelado do item do marco, com um brilho atrás */
+.cartao-medalha {
+    width: 88px;
+    height: 88px;
+    margin: 0 auto 8px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 42%, var(--cor-destaque-brilho), transparent 70%);
+    border: 2px solid var(--cor-destaque);
+    box-shadow: 0 0 18px var(--cor-destaque-brilho);
+}
+
+#cartao-icone-canvas {
+    width: 64px;
+    height: 64px;
+    image-rendering: pixelated;
+}
+
+#cartao-titulo {
+    margin: 0 0 2px;
+    font-size: 1.4rem;
+}
+
+/* ano mostrado como um selo (como um carimbo de certificado) */
+.cartao-ano {
+    display: inline-block;
+    margin: 2px 0 14px;
+    padding: 3px 16px;
+    border: 1px solid var(--cor-destaque);
+    border-radius: 999px;
+    color: var(--cor-destaque);
+    font-weight: bold;
+    font-size: 0.85rem;
+}
+
+#cartao-texto {
+    text-align: left;
+    line-height: 1.55;
+}
+
+/* linha fina que separa a história da pergunta bônus */
+.cartao-divisor {
+    height: 1px;
+    margin: 18px 0;
+    background: linear-gradient(90deg, transparent, var(--cor-destaque), transparent);
+    opacity: 0.6;
+}
+
+.pergunta-texto {
+    font-weight: bold;
+    margin-bottom: 10px;
+    text-align: left;
+}
+
+#pergunta-opcoes {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.botao-opcao {
+    font-size: 1rem;
+    padding: 12px 16px;
+    min-height: 44px;
+    border: 2px solid var(--cor-botao-secundario);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--cor-texto);
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.botao-opcao:hover,
+.botao-opcao:focus-visible,
+.botao-opcao.opcao-focada {
+    border-color: var(--cor-destaque);
+    background: var(--cor-destaque-brilho);
+}
+
+.botao-opcao.opcao-certa {
+    background: #2ecc71;
+    border-color: #2ecc71;
+}
+
+.botao-opcao.opcao-certa::before {
+    content: '✓ ';
+    font-weight: bold;
+}
+
+.botao-opcao.opcao-errada {
+    background: var(--cor-vida);
+    border-color: var(--cor-vida);
+}
+
+.botao-opcao.opcao-errada::before {
+    content: '✗ ';
+    font-weight: bold;
+}
+
+/* texto de explicação depois de responder, em caixa de destaque */
+#pergunta-resultado {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.06);
+    border-left: 3px solid var(--cor-destaque);
+    text-align: left;
+    font-size: 0.92rem;
+    line-height: 1.5;
+}
+
+#botao-continuar-cartao:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* ===================== TELA FINAL ===================== */
+#final-conteudo {
+    max-width: 560px;
+    filter: blur(0);
+    transition: filter 2s ease-out;
+}
+
+/* classe adicionada/removida pelo telas.js para o efeito de desembaçar */
+.final-embacado {
+    filter: blur(14px) !important;
+}
+
+.final-mensagem {
+    font-size: 1.3rem;
+    color: var(--cor-destaque);
+    font-weight: bold;
+}
+
+/* ===================== TELA DE CRÉDITOS ===================== */
+#creditos-conteudo {
+    max-width: 480px;
+    line-height: 1.6;
+    text-align: left;
+}

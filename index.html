@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>O Caminho da Patricia</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- ======================= TELA DE INÍCIO ======================= -->
+    <div id="tela-inicio" class="tela">
+        <h1 class="titulo-jogo">O Caminho da Patricia</h1>
+        <p class="subtitulo">Mulheres na Ciência — Patricia Era Bath</p>
+
+        <button id="botao-jogar" class="botao botao-grande">Jogar</button>
+
+        <div class="controles-info">
+            <p><strong>Pular:</strong> Espaço, seta para cima ou W — ou toque na metade esquerda da tela</p>
+            <p><strong>Laser (fase final):</strong> X ou Enter — ou o botão LASER / metade direita da tela</p>
+            <p><strong>Pausar:</strong> P ou Esc — ou o botão de pausa</p>
+            <p><strong>Controle USB:</strong> botão A pula, botão X atira o laser, Start pausa — e nas
+            perguntas bônus, D-pad ou analógico move a seleção e A confirma</p>
+        </div>
+
+        <button id="botao-creditos-inicio" class="botao botao-secundario">Créditos</button>
+    </div>
+
+    <!-- ======================= TELA DO JOGO ======================= -->
+    <div id="tela-jogo" class="tela escondida">
+        <div id="area-canvas">
+            <canvas id="canvas-jogo" width="800" height="450"></canvas>
+
+            <!-- HUD (vidas, pontos, nome da fase, progresso) -->
+            <div id="hud">
+                <div id="hud-vidas"></div>
+                <div id="hud-pontos">Pontos: 0</div>
+                <div id="hud-fase">Fase 1 — Infância no Harlem</div>
+                <div id="hud-ajudados" class="escondida">Pessoas ajudadas: 0</div>
+                <div id="barra-progresso-fundo"><div id="barra-progresso"></div></div>
+            </div>
+
+            <div id="dica-inicial" class="escondida"></div>
+            <div id="aviso-temporario" class="escondida"></div>
+
+            <button id="botao-pausa" title="Pausar">❚❚</button>
+            <button id="botao-laser" class="escondida">LASER</button>
+
+            <!-- áreas invisíveis para controle por toque -->
+            <div id="toque-esquerda" class="area-toque"></div>
+            <div id="toque-direita" class="area-toque"></div>
+        </div>
+    </div>
+
+    <!-- ======================= AVISO: GIRAR O CELULAR =======================
+         Só aparece (via CSS) quando a tela do jogo está ativa, o celular
+         está na vertical e a tela é pequena. O jogo é horizontal (16:9),
+         então precisa do celular deitado. -->
+    <div id="aviso-girar-celular">
+        <div class="caixa-overlay">
+            <div class="icone-girar">📱↻</div>
+            <h2>Gire o celular</h2>
+            <p>Este jogo é melhor jogado com o celular deitado (na horizontal).</p>
+        </div>
+    </div>
+
+    <!-- ======================= OVERLAY: PAUSA ======================= -->
+    <div id="overlay-pausa" class="overlay escondida">
+        <div class="caixa-overlay">
+            <h2>Pausado</h2>
+            <button id="botao-continuar-pausa" class="botao botao-grande">Continuar</button>
+            <button id="botao-voltar-pausa" class="botao botao-secundario">Voltar ao início</button>
+        </div>
+    </div>
+
+    <!-- ======================= OVERLAY: CARTÃO DE CONQUISTA ======================= -->
+    <div id="overlay-cartao" class="overlay escondida">
+        <div class="caixa-overlay cartao-caixa">
+            <div class="cartao-medalha">
+                <canvas id="cartao-icone-canvas" width="72" height="72"></canvas>
+            </div>
+            <h2 id="cartao-titulo"></h2>
+            <p id="cartao-ano" class="cartao-ano"></p>
+            <p id="cartao-texto"></p>
+
+            <div class="cartao-divisor"></div>
+
+            <div id="cartao-pergunta">
+                <p id="pergunta-texto" class="pergunta-texto"></p>
+                <div id="pergunta-opcoes"></div>
+                <p id="pergunta-resultado" class="escondida"></p>
+            </div>
+
+            <button id="botao-continuar-cartao" class="botao botao-grande" disabled>Continuar</button>
+        </div>
+    </div>
+
+    <!-- ======================= TELA: FIM DE JOGO (PERDEU) ======================= -->
+    <div id="tela-fim" class="tela escondida">
+        <h2>Fim de jogo</h2>
+        <p id="fim-pontos"></p>
+        <button id="botao-tentar-de-novo" class="botao botao-grande">Tentar de novo</button>
+        <button id="botao-fim-inicio" class="botao botao-secundario">Voltar ao início</button>
+    </div>
+
+    <!-- ======================= TELA: FINAL (VENCEU) ======================= -->
+    <div id="tela-final" class="tela escondida">
+        <div id="final-conteudo" class="final-embacado">
+            <h2>Você completou a jornada!</h2>
+            <p id="final-pontos"></p>
+            <p id="final-ajudados"></p>
+            <p class="final-mensagem" id="final-mensagem"></p>
+            <p id="final-resumo"></p>
+            <p id="final-recorde"></p>
+            <button id="botao-jogar-de-novo" class="botao botao-grande">Jogar de novo</button>
+            <button id="botao-creditos-final" class="botao botao-secundario">Créditos</button>
+        </div>
+    </div>
+
+    <!-- ======================= TELA: CRÉDITOS ======================= -->
+    <div id="tela-creditos" class="tela escondida">
+        <h2>Créditos</h2>
+        <div id="creditos-conteudo"></div>
+        <button id="botao-creditos-voltar" class="botao botao-secundario">Voltar</button>
+    </div>
+
+    <!--
+        Ordem dos scripts importa: dados primeiro (variáveis), depois
+        desenho (funções de desenhar), depois telas (mostrar/esconder
+        telas) e por último jogo (motor principal que usa tudo isso).
+    -->
+    <script src="js/dados.js"></script>
+    <script src="js/desenho.js"></script>
+    <script src="js/telas.js"></script>
+    <script src="js/jogo.js"></script>
+</body>
+</html>
