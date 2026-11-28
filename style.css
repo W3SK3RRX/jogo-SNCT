@@ -221,17 +221,22 @@ html, body {
     cursor: pointer;
 }
 
-/* botões grandes de ação na tela do jogo (pular à esquerda, laser à direita) */
+/* botões grandes de ação na tela do jogo (pular à esquerda, laser à direita).
+   O tamanho acompanha a altura da tela (clamp com vh) em vez de ser fixo
+   em pixels: assim, num celular deitado com pouca altura, o botão encolhe
+   junto com o canvas em vez de sobrar grande demais. O piso de 44px/44px
+   garante a área mínima de toque mesmo na tela mais baixa. */
 #botao-pular,
 #botao-laser {
     position: absolute;
-    bottom: 12px;
-    min-width: 80px;
-    min-height: 50px;
+    bottom: clamp(6px, 2vh, 14px);
+    width: clamp(60px, 15vh, 84px);
+    height: clamp(44px, 11vh, 52px);
+    padding: 0;
     border: none;
     border-radius: 10px;
     color: #fff;
-    font-size: 1.1rem;
+    font-size: clamp(0.72rem, 3.2vh, 1.1rem);
     font-weight: bold;
     z-index: 6;
     cursor: pointer;
@@ -239,12 +244,12 @@ html, body {
 }
 
 #botao-pular {
-    left: 12px;
+    left: clamp(6px, 2vh, 14px);
     background: var(--cor-botao);
 }
 
 #botao-laser {
-    right: 12px;
+    right: clamp(6px, 2vh, 14px);
     background: var(--cor-vida);
 }
 
