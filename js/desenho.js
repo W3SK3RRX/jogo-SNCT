@@ -174,7 +174,10 @@ var configCenarios = {
         elementos: [desenharFundoHospital, desenharEstanteRemediosHospital, desenharMacaFundoHospital, desenharPlacaHospital],
         padrao: [0, 2, 1, 3, 2, 0, 3, 1]
     },
-    barreiras: { elementos: [desenharFundoBarreiras], padrao: [0] },
+    barreiras: {
+        elementos: [desenharFundoBarreiras, desenharPlacaBarreiras, desenharEstatuaBarreiras, desenharBancoBarreiras],
+        padrao: [0, 2, 3, 1, 3, 0, 1, 2]
+    },
     europa: { elementos: [desenharFundoEuropa], padrao: [0] },
     clinica: { elementos: [desenharFundoClinica], padrao: [0] }
 };
@@ -345,6 +348,41 @@ function desenharFundoBarreiras(ctx, x) {
     ctx.beginPath();
     ctx.arc(x + 68, 290, 3, 0, Math.PI * 2);
     ctx.fill();
+}
+
+// placa de aviso: "ACESSO RESTRITO" em duas linhas
+function desenharPlacaBarreiras(ctx, x) {
+    ctx.fillStyle = cores.textoClaro;
+    retanguloArredondado(ctx, x + 20, 230, 90, 36, 4);
+
+    ctx.strokeStyle = cores.texto;
+    ctx.lineWidth = 2;
+    tracarRetanguloArredondado(ctx, x + 20, 230, 90, 36, 4);
+    ctx.stroke();
+
+    ctx.font = 'bold 10px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = cores.vida;
+    ctx.fillText('ACESSO', x + 65, 244);
+    ctx.fillText('RESTRITO', x + 65, 258);
+}
+
+// estátua abstrata (bloco + coluna), só pra decorar o cenário — nunca uma
+// pessoa, porque os obstáculos/elementos da fase 4 são sempre simbólicos
+function desenharEstatuaBarreiras(ctx, x) {
+    ctx.fillStyle = cores.estatua;
+    ctx.fillRect(x + 40, 330, 40, CHAO_Y - 330);
+    retanguloArredondado(ctx, x + 50, 270, 20, 60, 3);
+}
+
+// banco de praça: assento de madeira com duas pernas escuras
+function desenharBancoBarreiras(ctx, x) {
+    ctx.fillStyle = cores.bancoPerna;
+    ctx.fillRect(x + 25, 320, 8, CHAO_Y - 320);
+    ctx.fillRect(x + 97, 320, 8, CHAO_Y - 320);
+
+    ctx.fillStyle = cores.predio;
+    ctx.fillRect(x + 20, 318, 90, 10);
 }
 
 // prédios europeus: mais altos, escuros e com telhado pontudo
