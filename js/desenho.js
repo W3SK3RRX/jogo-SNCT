@@ -182,7 +182,10 @@ var configCenarios = {
         elementos: [desenharFundoEuropa, desenharFundoEuropa2, desenharLampiaoEuropa],
         padrao: [0, 1, 2, 1, 0, 2, 2, 0, 1]
     },
-    clinica: { elementos: [desenharFundoClinica], padrao: [0] }
+    clinica: {
+        elementos: [desenharFundoClinica, desenharEstanteInstrumentosClinica, desenharJanelaClinica, desenharMacaFundoClinica],
+        padrao: [0, 2, 1, 3, 1, 0, 3, 2]
+    }
 };
 
 // prédios de tijolo com telhado e janelas
@@ -454,6 +457,43 @@ function desenharFundoClinica(ctx, x) {
     ctx.fillStyle = '#e74c3c';
     ctx.fillRect(x + 20, 220, 16, 5);
     ctx.fillRect(x + 25, 215, 5, 16);
+}
+
+// estante com instrumentos metálicos alinhados numa prateleira
+function desenharEstanteInstrumentosClinica(ctx, x) {
+    ctx.fillStyle = cores.clinicaParede;
+    retanguloArredondado(ctx, x, 210, 80, CHAO_Y - 210, 4);
+
+    ctx.fillStyle = cores.texto;
+    ctx.fillRect(x + 5, 240, 70, 4);
+
+    ctx.fillStyle = cores.metalInstrumento;
+    for (var m = 0; m < 4; m++) {
+        ctx.fillRect(x + 10 + m * 17, 220, 8, 18);
+    }
+}
+
+// janela com as esquadrias em cruz, na cor de detalhe da clínica
+function desenharJanelaClinica(ctx, x) {
+    ctx.fillStyle = cores.clinicaParede;
+    retanguloArredondado(ctx, x, 200, 90, CHAO_Y - 200, 4);
+
+    ctx.fillStyle = cores.clinicaDetalhe;
+    retanguloArredondado(ctx, x + 15, 215, 60, 60, 4);
+
+    ctx.fillStyle = cores.clinicaParede;
+    ctx.fillRect(x + 42, 215, 6, 60);
+    ctx.fillRect(x + 15, 242, 60, 6);
+}
+
+// versão pequena e simplificada de uma maca, só de decoração ao fundo
+function desenharMacaFundoClinica(ctx, x) {
+    ctx.fillStyle = cores.clinicaParede;
+    retanguloArredondado(ctx, x + 10, 300, 90, CHAO_Y - 300, 4);
+
+    ctx.fillStyle = cores.texto;
+    ctx.fillRect(x + 18, CHAO_Y - 6, 8, 6);
+    ctx.fillRect(x + 94, CHAO_Y - 6, 8, 6);
 }
 
 // -----------------------------------------------------------------------
