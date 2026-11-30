@@ -162,7 +162,10 @@ function desenharCamadaFundo(ctx, tipoCenario, desloc) {
 // Por enquanto cada cenário só tem o elemento que já existia; os outros
 // elementos (árvore, poste, placas...) entram depois, cada um na sua vez.
 var configCenarios = {
-    harlem: { elementos: [desenharFundoHarlem], padrao: [0] },
+    harlem: {
+        elementos: [desenharFundoHarlem, desenharArvoreHarlem, desenharPosteHarlem, desenharBancaHarlem],
+        padrao: [0, 2, 1, 3, 1, 0, 3, 2]
+    },
     escola: { elementos: [desenharFundoEscola], padrao: [0] },
     hospital: { elementos: [desenharFundoHospital], padrao: [0] },
     barreiras: { elementos: [desenharFundoBarreiras], padrao: [0] },
@@ -182,6 +185,40 @@ function desenharFundoHarlem(ctx, x) {
     retanguloArredondado(ctx, x + 55, 170, 20, 20, 3);
     retanguloArredondado(ctx, x + 15, 210, 20, 20, 3);
     retanguloArredondado(ctx, x + 55, 210, 20, 20, 3);
+}
+
+// árvore simples: tronco marrom e copa feita de 3 círculos verdes
+function desenharArvoreHarlem(ctx, x) {
+    ctx.fillStyle = cores.chaoPerto;
+    ctx.fillRect(x + 60, 310, 12, CHAO_Y - 310);
+
+    ctx.fillStyle = cores.arvoreFolhas;
+    ctx.beginPath();
+    ctx.arc(x + 66, 300, 26, 0, Math.PI * 2);
+    ctx.arc(x + 45, 315, 20, 0, Math.PI * 2);
+    ctx.arc(x + 87, 315, 20, 0, Math.PI * 2);
+    ctx.fill();
+}
+
+// poste de luz: haste fina com uma lâmpada redonda no topo
+function desenharPosteHarlem(ctx, x) {
+    ctx.fillStyle = cores.poste;
+    ctx.fillRect(x + 70, 220, 6, CHAO_Y - 220);
+    ctx.fillRect(x + 58, 230, 26, 6);
+
+    ctx.fillStyle = cores.luzPoste;
+    ctx.beginPath();
+    ctx.arc(x + 73, 216, 10, 0, Math.PI * 2);
+    ctx.fill();
+}
+
+// banca de jornal: caixa de madeira com um toldo listrado por cima
+function desenharBancaHarlem(ctx, x) {
+    ctx.fillStyle = cores.predio;
+    retanguloArredondado(ctx, x + 20, 300, 80, CHAO_Y - 300, 4);
+
+    ctx.fillStyle = cores.bancaToldo;
+    ctx.fillRect(x + 12, 288, 96, 14);
 }
 
 // estante de livros / prédio da universidade
