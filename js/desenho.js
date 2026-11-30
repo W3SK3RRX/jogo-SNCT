@@ -159,8 +159,6 @@ function desenharCamadaFundo(ctx, tipoCenario, desloc) {
 // em que ordem eles aparecem (padrao). O padrao é escrito à mão já
 // misturado (em vez de uma conta com módulo), pra não ficar um ciclo óbvio
 // tipo 1, 2, 3, 1, 2, 3 e pra não ter bagunça de matemática escondida.
-// Por enquanto cada cenário só tem o elemento que já existia; os outros
-// elementos (árvore, poste, placas...) entram depois, cada um na sua vez.
 var configCenarios = {
     harlem: {
         elementos: [desenharFundoHarlem, desenharArvoreHarlem, desenharPosteHarlem, desenharBancaHarlem],
@@ -227,7 +225,7 @@ function desenharPosteHarlem(ctx, x) {
     ctx.fill();
 }
 
-// banca de jornal: caixa de madeira com um toldo listrado por cima
+// banca de jornal: caixa de madeira com um toldo laranja por cima
 function desenharBancaHarlem(ctx, x) {
     ctx.fillStyle = cores.predio;
     retanguloArredondado(ctx, x + 20, 300, 80, CHAO_Y - 300, 4);
