@@ -175,7 +175,7 @@ Uma pergunta por cartão, sorteada entre as da fase. Cada uma com 3 opções e e
 
 ## Visual
 
-- **Cores e fontes:** seguir o site do grupo. **PENDENTE** (aguardando link/prints da cliente). Até lá, usar uma paleta provisória definida em variáveis CSS e em um objeto `cores` no `desenho.js`, para trocar num só lugar.
+- **Cores e fontes:** o site do grupo não vai ficar pronto a tempo, então a paleta do objeto `cores` (`js/dados.js`) é a definitiva — sem mais pendência de cor. Qualquer ajuste de cor é só trocar os valores desse objeto, num só lugar.
 - Fontes do sistema (sem fontes externas).
 - Cada fase com fundo próprio e 2 camadas de parallax simples (fundo distante mais lento, chão mais rápido).
 - Começar tudo com formas desenhadas no canvas. Sprites em `img/` são uma melhoria opcional no final.
@@ -213,7 +213,7 @@ Cada marco deve terminar jogável.
 
 ## Pendências da cliente
 
-- [ ] Link ou prints do site (cores e estilo)
+- [x] Link ou prints do site (cores e estilo): não vai chegar; paleta definida no próprio projeto (`cores` em `js/dados.js`)
 - [x] Aparelho em que o jogo vai rodar no dia: **computador e dispositivos mobile (celular touch)**
 - [ ] Requisitos específicos do professor
 - [ ] Nomes do grupo, escola e professor para os créditos
