@@ -166,7 +166,10 @@ var configCenarios = {
         elementos: [desenharFundoHarlem, desenharArvoreHarlem, desenharPosteHarlem, desenharBancaHarlem],
         padrao: [0, 2, 1, 3, 1, 0, 3, 2]
     },
-    escola: { elementos: [desenharFundoEscola], padrao: [0] },
+    escola: {
+        elementos: [desenharFundoEscola, desenharFundoUniversidade, desenharQuadroNegroEscola],
+        padrao: [0, 1, 2, 1, 0, 2, 2, 1]
+    },
     hospital: { elementos: [desenharFundoHospital], padrao: [0] },
     barreiras: { elementos: [desenharFundoBarreiras], padrao: [0] },
     europa: { elementos: [desenharFundoEuropa], padrao: [0] },
@@ -236,6 +239,40 @@ function desenharFundoEscola(ctx, x) {
         ctx.fillRect(x + 17 + i * 10, 210, 2, 15);
         ctx.fillRect(x + 17 + i * 10, 235, 2, 15);
     }
+}
+
+// prédio da universidade: mais largo, com colunas e um telhado triangular
+function desenharFundoUniversidade(ctx, x) {
+    ctx.fillStyle = cores.predio;
+    retanguloArredondado(ctx, x, 160, 120, CHAO_Y - 160, 6);
+
+    ctx.beginPath();
+    ctx.moveTo(x, 160);
+    ctx.lineTo(x + 60, 135);
+    ctx.lineTo(x + 120, 160);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = cores.universidadeColuna;
+    for (var c = 0; c < 4; c++) {
+        ctx.fillRect(x + 15 + c * 25, 190, 8, CHAO_Y - 190);
+    }
+}
+
+// parede com uma janela mostrando um quadro-negro com traços de giz
+function desenharQuadroNegroEscola(ctx, x) {
+    ctx.fillStyle = cores.predio;
+    retanguloArredondado(ctx, x, 190, 90, CHAO_Y - 190, 6);
+
+    ctx.fillStyle = '#3a2a1a';
+    ctx.fillRect(x + 15, 205, 60, 50);
+
+    ctx.fillStyle = cores.quadroNegro;
+    ctx.fillRect(x + 20, 210, 50, 40);
+
+    ctx.fillStyle = cores.textoClaro;
+    ctx.fillRect(x + 25, 220, 30, 3);
+    ctx.fillRect(x + 25, 230, 22, 3);
 }
 
 // corredor de hospital: paredes claras com uma porta e uma cruz médica
