@@ -122,7 +122,7 @@ function retangulosColidem(a, b) {
 // Calcula a hitbox da Patricia (um pouco menor que o desenho dela,
 // para a colisão ficar mais justa com o jogador)
 function obterHitboxPatricia() {
-    var folga = 8;
+    var folga = 5;
     return {
         x: patricia.x + folga / 2,
         y: (patricia.y - 12) + folga / 2,
@@ -240,7 +240,7 @@ function dispararLaser() {
 function perderVida() {
     jogoEstado.vidas--;
     jogoEstado.invencivel = true;
-    jogoEstado.tempoInvencivel = 1.5;
+    jogoEstado.tempoInvencivel = 1;
 
     if (jogoEstado.vidas <= 0) {
         jogoEstado.rodando = false;
@@ -331,13 +331,21 @@ function atualizar(dt) {
         jogoEstado.distanciaPercorrida < fase.duracao - MARGEM_SEM_OBSTACULOS;
 
     // ---------------- obstáculos ----------------
-    // o intervalo mínimo de 0,9 s ainda garante espaço de sobra para pular
-    // (o pulo inteiro dura bem menos que isso, uns 0,65 s)
+    // na maioria das vezes o próximo obstáculo vem com folga de sobra pra
+    // pular com calma; de vez em quando (30% de chance) vem em "dupla",
+    // bem mais perto, exigindo dois pulos certos em seguida — pra não dar
+    // pra passar a fase só cutucando espaço sempre no mesmo ritmo. mesmo
+    // na dupla o intervalo mínimo de 0,85 s continua maior que o tempo de
+    // pulo inteiro (uns 0,65 s), então sempre dá pra pular os dois
     if (podeGerarCoisaNova) {
         tempoProxObstaculo -= dt;
         if (tempoProxObstaculo <= 0) {
             gerarObstaculo();
-            tempoProxObstaculo = aleatorioEntre(0.9, 1.5);
+            if (Math.random() < 0.3) {
+                tempoProxObstaculo = aleatorioEntre(0.85, 1.05);
+            } else {
+                tempoProxObstaculo = aleatorioEntre(1, 1.6);
+            }
         }
     }
     for (var i = listaObstaculos.length - 1; i >= 0; i--) {
