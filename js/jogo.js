@@ -331,13 +331,13 @@ function atualizar(dt) {
         jogoEstado.distanciaPercorrida < fase.duracao - MARGEM_SEM_OBSTACULOS;
 
     // ---------------- obstáculos ----------------
-    // o intervalo mínimo de 1 s ainda garante espaço de sobra para pular
+    // o intervalo mínimo de 0,9 s ainda garante espaço de sobra para pular
     // (o pulo inteiro dura bem menos que isso, uns 0,65 s)
     if (podeGerarCoisaNova) {
         tempoProxObstaculo -= dt;
         if (tempoProxObstaculo <= 0) {
             gerarObstaculo();
-            tempoProxObstaculo = aleatorioEntre(1, 1.8);
+            tempoProxObstaculo = aleatorioEntre(0.9, 1.5);
         }
     }
     for (var i = listaObstaculos.length - 1; i >= 0; i--) {
@@ -723,6 +723,13 @@ function loopControle() {
 
 function ligarControles() {
     document.addEventListener('keydown', function (evento) {
+        // se a tecla ficar pressionada, o navegador manda vários "keydown"
+        // seguidos (auto-repeat); ignoramos esses repetidos pra segurar
+        // ESPAÇO não virar pulo infinito assim que a Patricia toca o chão
+        if (evento.repeat) {
+            return;
+        }
+
         var tecla = evento.key;
 
         if (tecla === ' ' || tecla === 'Spacebar' || tecla === 'ArrowUp' || tecla === 'w' || tecla === 'W') {
