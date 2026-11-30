@@ -331,13 +331,13 @@ function atualizar(dt) {
         jogoEstado.distanciaPercorrida < fase.duracao - MARGEM_SEM_OBSTACULOS;
 
     // ---------------- obstáculos ----------------
-    // o intervalo mínimo de 1,2 s ainda garante espaço de sobra para pular
+    // o intervalo mínimo de 1 s ainda garante espaço de sobra para pular
     // (o pulo inteiro dura bem menos que isso, uns 0,65 s)
     if (podeGerarCoisaNova) {
         tempoProxObstaculo -= dt;
         if (tempoProxObstaculo <= 0) {
             gerarObstaculo();
-            tempoProxObstaculo = aleatorioEntre(1.2, 2.1);
+            tempoProxObstaculo = aleatorioEntre(1, 1.8);
         }
     }
     for (var i = listaObstaculos.length - 1; i >= 0; i--) {
