@@ -170,7 +170,10 @@ var configCenarios = {
         elementos: [desenharFundoEscola, desenharFundoUniversidade, desenharQuadroNegroEscola],
         padrao: [0, 1, 2, 1, 0, 2, 2, 1]
     },
-    hospital: { elementos: [desenharFundoHospital], padrao: [0] },
+    hospital: {
+        elementos: [desenharFundoHospital, desenharEstanteRemediosHospital, desenharMacaFundoHospital, desenharPlacaHospital],
+        padrao: [0, 2, 1, 3, 2, 0, 3, 1]
+    },
     barreiras: { elementos: [desenharFundoBarreiras], padrao: [0] },
     europa: { elementos: [desenharFundoEuropa], padrao: [0] },
     clinica: { elementos: [desenharFundoClinica], padrao: [0] }
@@ -285,6 +288,49 @@ function desenharFundoHospital(ctx, x) {
     ctx.fillStyle = '#e74c3c';
     ctx.fillRect(x + 80, 210, 20, 6);
     ctx.fillRect(x + 87, 203, 6, 20);
+}
+
+// estante com prateleiras e potes de remédio coloridos
+function desenharEstanteRemediosHospital(ctx, x) {
+    ctx.fillStyle = cores.paredeHospital2;
+    retanguloArredondado(ctx, x, 210, 80, CHAO_Y - 210, 4);
+
+    ctx.fillStyle = cores.texto;
+    ctx.fillRect(x + 5, 235, 70, 4);
+    ctx.fillRect(x + 5, 265, 70, 4);
+
+    var coresPotes = ['#e74c3c', '#f1c40f', '#3498db'];
+    for (var p = 0; p < coresPotes.length; p++) {
+        ctx.fillStyle = coresPotes[p];
+        ctx.fillRect(x + 12 + p * 22, 222, 12, 12);
+        ctx.fillRect(x + 12 + p * 22, 252, 12, 12);
+    }
+}
+
+// versão pequena e simplificada de uma maca, só de decoração ao fundo
+function desenharMacaFundoHospital(ctx, x) {
+    ctx.fillStyle = cores.paredeHospital;
+    retanguloArredondado(ctx, x + 10, 300, 90, CHAO_Y - 300, 4);
+
+    ctx.fillStyle = cores.texto;
+    ctx.fillRect(x + 18, CHAO_Y - 6, 8, 6);
+    ctx.fillRect(x + 94, CHAO_Y - 6, 8, 6);
+}
+
+// placa com o nome do hospital
+function desenharPlacaHospital(ctx, x) {
+    ctx.fillStyle = cores.paredeHospital2;
+    retanguloArredondado(ctx, x + 10, 200, 110, 34, 4);
+
+    ctx.strokeStyle = cores.texto;
+    ctx.lineWidth = 2;
+    tracarRetanguloArredondado(ctx, x + 10, 200, 110, 34, 4);
+    ctx.stroke();
+
+    ctx.font = 'bold 11px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = cores.texto;
+    ctx.fillText('HARLEM HOSPITAL', x + 65, 221);
 }
 
 // prédio universitário com uma porta fechada ao fundo (as barreiras)
