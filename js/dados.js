@@ -28,6 +28,16 @@ var cores = {
     portaBarreira: '#5a3b2b',
     clinicaParede: '#ffffff',
     clinicaDetalhe: '#8ad4e0',
+    arvoreFolhas: '#3f7d4a',
+    poste: '#444444',
+    luzPoste: '#fff4c2',
+    bancaToldo: '#d35400',
+    quadroNegro: '#1b2e1b',
+    universidadeColuna: '#f5f0e1',
+    estatua: '#9a9a9a',
+    bancoPerna: '#2c2c2c',
+    telhadoEuropa2: '#2a3658',
+    metalInstrumento: '#c7d3da',
 
     // personagem
     pele: '#6b4226',

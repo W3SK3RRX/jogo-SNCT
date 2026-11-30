@@ -123,36 +123,52 @@ function desenharEstrelas(ctx, desloc) {
     }
 }
 
-// Desenha a camada de fundo (prédios, estantes, paredes, portas...)
-// repetindo um padrão simples que anda mais devagar que o chão.
+// Desenha a camada de fundo (prédios, estantes, paredes, portas, árvores,
+// placas...), repetindo um padrão que anda mais devagar que o chão.
+// Cada cenário tem vários tipos de elemento (configCenarios), e a escolha
+// de qual tipo entra em cada posição vem de um "índice absoluto de
+// posição" (quantas vezes o fundo já rolou um espaçamento inteiro, mais a
+// volta atual do laço). Usar esse índice em vez de só contar 0, 1, 2... a
+// cada quadro é o que garante que o MESMO trecho do cenário sempre mostre
+// o MESMO elemento, mesmo quando ele sai da tela e volta a aparecer depois.
 function desenharCamadaFundo(ctx, tipoCenario, desloc) {
     var espacamento = 160;
+    var indiceSlotBase = Math.floor(desloc / espacamento);
     var x = -(desloc % espacamento);
+    var i = 0;
+
+    var cenario = configCenarios[tipoCenario];
+    if (!cenario) {
+        return; // cenário desconhecido: não desenha nada, mas não trava o jogo
+    }
 
     while (x < LARGURA_JOGO) {
-        switch (tipoCenario) {
-            case 'harlem':
-                desenharFundoHarlem(ctx, x);
-                break;
-            case 'escola':
-                desenharFundoEscola(ctx, x);
-                break;
-            case 'hospital':
-                desenharFundoHospital(ctx, x);
-                break;
-            case 'barreiras':
-                desenharFundoBarreiras(ctx, x);
-                break;
-            case 'europa':
-                desenharFundoEuropa(ctx, x);
-                break;
-            case 'clinica':
-                desenharFundoClinica(ctx, x);
-                break;
-        }
+        var indiceSlot = indiceSlotBase + i;
+        // o "+ cenario.padrao.length) % ..." garante um resto sempre positivo
+        var posicaoNoPadrao = ((indiceSlot % cenario.padrao.length) + cenario.padrao.length) % cenario.padrao.length;
+        var indiceElemento = cenario.padrao[posicaoNoPadrao];
+        var funcaoDeDesenho = cenario.elementos[indiceElemento];
+        funcaoDeDesenho(ctx, x);
+
         x += espacamento;
+        i++;
     }
 }
+
+// Lista, pra cada cenário, quais elementos de fundo existem (elementos) e
+// em que ordem eles aparecem (padrao). O padrao é escrito à mão já
+// misturado (em vez de uma conta com módulo), pra não ficar um ciclo óbvio
+// tipo 1, 2, 3, 1, 2, 3 e pra não ter bagunça de matemática escondida.
+// Por enquanto cada cenário só tem o elemento que já existia; os outros
+// elementos (árvore, poste, placas...) entram depois, cada um na sua vez.
+var configCenarios = {
+    harlem: { elementos: [desenharFundoHarlem], padrao: [0] },
+    escola: { elementos: [desenharFundoEscola], padrao: [0] },
+    hospital: { elementos: [desenharFundoHospital], padrao: [0] },
+    barreiras: { elementos: [desenharFundoBarreiras], padrao: [0] },
+    europa: { elementos: [desenharFundoEuropa], padrao: [0] },
+    clinica: { elementos: [desenharFundoClinica], padrao: [0] }
+};
 
 // prédios de tijolo com telhado e janelas
 function desenharFundoHarlem(ctx, x) {
