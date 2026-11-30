@@ -178,7 +178,10 @@ var configCenarios = {
         elementos: [desenharFundoBarreiras, desenharPlacaBarreiras, desenharEstatuaBarreiras, desenharBancoBarreiras],
         padrao: [0, 2, 3, 1, 3, 0, 1, 2]
     },
-    europa: { elementos: [desenharFundoEuropa], padrao: [0] },
+    europa: {
+        elementos: [desenharFundoEuropa, desenharFundoEuropa2, desenharLampiaoEuropa],
+        padrao: [0, 1, 2, 1, 0, 2, 2, 0, 1]
+    },
     clinica: { elementos: [desenharFundoClinica], padrao: [0] }
 };
 
@@ -402,6 +405,40 @@ function desenharFundoEuropa(ctx, x) {
     retanguloArredondado(ctx, x + 50, 150, 15, 15, 2);
     retanguloArredondado(ctx, x + 15, 185, 15, 15, 2);
     retanguloArredondado(ctx, x + 50, 185, 15, 15, 2);
+}
+
+// segundo prédio europeu, com telhado reto e uma cornija no lugar do
+// telhado pontudo do outro, pra variar a silhueta da rua
+function desenharFundoEuropa2(ctx, x) {
+    ctx.fillStyle = '#3a4a73';
+    retanguloArredondado(ctx, x, 130, 100, CHAO_Y - 130, 6);
+
+    ctx.fillStyle = cores.telhadoEuropa2;
+    ctx.fillRect(x - 4, 128, 108, 8);
+
+    ctx.fillStyle = cores.predioJanela;
+    retanguloArredondado(ctx, x + 15, 160, 15, 15, 2);
+    retanguloArredondado(ctx, x + 50, 160, 15, 15, 2);
+    retanguloArredondado(ctx, x + 70, 160, 15, 15, 2);
+    retanguloArredondado(ctx, x + 15, 195, 15, 15, 2);
+    retanguloArredondado(ctx, x + 50, 195, 15, 15, 2);
+    retanguloArredondado(ctx, x + 70, 195, 15, 15, 2);
+}
+
+// lampião de rua: poste com uma luz quente no topo e um brilho suave atrás
+function desenharLampiaoEuropa(ctx, x) {
+    ctx.fillStyle = 'rgba(255, 244, 194, 0.35)';
+    ctx.beginPath();
+    ctx.arc(x + 73, 210, 20, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = cores.poste;
+    ctx.fillRect(x + 70, 220, 6, CHAO_Y - 220);
+
+    ctx.fillStyle = cores.luzPoste;
+    ctx.beginPath();
+    ctx.arc(x + 73, 212, 11, 0, Math.PI * 2);
+    ctx.fill();
 }
 
 // clínica moderna: paredes claras, um equipamento redondo e uma cruz médica
