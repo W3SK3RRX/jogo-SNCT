@@ -12,15 +12,8 @@ var canvas = document.getElementById('canvas-jogo');
 var ctx = canvas.getContext('2d');
 
 // ------------------- constantes de física e tamanho -------------------
-// gravidade mais forte + pulo mais forte = pulo mais alto só que BEM mais
-// rápido (sobe e desce em uns 0,38s, antes eram uns 0,65s). Isso é o que
-// de fato deixa o jogo mais difícil: com o pulo antigo dava pra pular
-// cedo demais ou tarde demais e ainda passar por cima do obstáculo; com
-// esse o jogador precisa acertar o tempo de verdade. A altura continua
-// dando mais de 20px de sobra acima do obstáculo mais alto (a porta,
-// com 70px), então continua sempre possível pular todos eles.
-var GRAVIDADE = 5000;          // pixels por segundo ao quadrado
-var FORCA_PULO = -950;         // velocidade inicial do pulo (negativo = para cima)
+var GRAVIDADE = 2200;          // pixels por segundo ao quadrado
+var FORCA_PULO = -720;         // velocidade inicial do pulo (negativo = para cima)
 
 // segundos antes do fim da fase em que paramos de gerar obstáculo novo,
 // coletável ou paciente — dá tempo de sobra pra tela ficar livre antes
@@ -342,14 +335,14 @@ function atualizar(dt) {
     // pular com calma; de vez em quando (30% de chance) vem em "dupla",
     // bem mais perto, exigindo dois pulos certos em seguida — pra não dar
     // pra passar a fase só cutucando espaço sempre no mesmo ritmo. mesmo
-    // na dupla o intervalo mínimo de 0,6 s continua maior que o tempo de
-    // pulo inteiro (uns 0,38 s), então sempre dá pra pular os dois
+    // na dupla o intervalo mínimo de 0,85 s continua maior que o tempo de
+    // pulo inteiro (uns 0,65 s), então sempre dá pra pular os dois
     if (podeGerarCoisaNova) {
         tempoProxObstaculo -= dt;
         if (tempoProxObstaculo <= 0) {
             gerarObstaculo();
             if (Math.random() < 0.3) {
-                tempoProxObstaculo = aleatorioEntre(0.6, 0.8);
+                tempoProxObstaculo = aleatorioEntre(0.85, 1.05);
             } else {
                 tempoProxObstaculo = aleatorioEntre(1, 1.6);
             }
