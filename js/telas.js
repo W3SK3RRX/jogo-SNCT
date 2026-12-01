@@ -407,10 +407,13 @@ function desenharHeroiInicio(dt) {
     // mesma convenção de desenharPersonagem: a cor da roupa (jaleco) é
     // escolhida na hora de desenhar
     paletaPatricia.r = cores.jaleco;
-    desenharSprite(ctxHeroi, sprite.grade, sprite.paleta, largura / 2 - 40, altura - 110, 80, 100);
+    desenharSprite(ctxHeroi, sprite.grade, sprite.paleta, largura / 2 - 30, altura - 110, 60, 100);
 }
 
-// loop só do canvas herói, separado do loop principal do jogo
+// loop só do canvas herói, separado do loop principal do jogo. Só desenha
+// de verdade quando a tela de início está visível (telaPrincipalAtual já
+// guarda isso), pra não ficar gastando processamento à toa nas outras
+// telas — importante porque o jogo roda em celular.
 var ultimoTempoHeroi = null;
 function loopHeroiInicio(agora) {
     if (ultimoTempoHeroi === null) {
@@ -419,7 +422,9 @@ function loopHeroiInicio(agora) {
     var dt = (agora - ultimoTempoHeroi) / 1000;
     ultimoTempoHeroi = agora;
 
-    desenharHeroiInicio(dt);
+    if (telaPrincipalAtual === 'tela-inicio') {
+        desenharHeroiInicio(dt);
+    }
     requestAnimationFrame(loopHeroiInicio);
 }
 

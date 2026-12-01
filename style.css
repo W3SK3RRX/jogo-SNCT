@@ -145,13 +145,13 @@ html, body {
     touch-action: manipulation;
 }
 
-.botao:hover {
+.botao:hover:not(:disabled) {
     background: var(--cor-botao-hover);
     transform: translateY(-2px);
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
 }
 
-.botao:active {
+.botao:active:not(:disabled) {
     transform: translateY(0);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
