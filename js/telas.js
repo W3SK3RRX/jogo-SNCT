@@ -359,3 +359,70 @@ function ligarBotoesDeTela() {
         alternarPausa();
     };
 }
+
+// =====================================================================
+// CANVAS DECORATIVO DA TELA DE INÍCIO
+// -----------------------------------------------------------------------
+// Um canvas pequeno e só de enfeite, com a Patricia correndo em loop.
+// Não tem nada a ver com o jogo em si (jogoEstado, fases etc.): só
+// reaproveita os sprites e a função desenharSprite que já existem em
+// desenho.js. Roda sozinho, com seu próprio requestAnimationFrame,
+// independente do loop principal do jogo e do loopControle.
+// =====================================================================
+var canvasHeroi = document.getElementById('canvas-heroi');
+var ctxHeroi = canvasHeroi ? canvasHeroi.getContext('2d') : null;
+
+var quadroHeroiAtual = 0;
+var tempoDesdeTrocaDeQuadro = 0;
+
+// desenha um quadro do canvas herói (fundo, estrelinhas e a Patricia correndo)
+function desenharHeroiInicio(dt) {
+    var largura = canvasHeroi.width;
+    var altura = canvasHeroi.height;
+
+    // fundo em degradê, reaproveitando cores que já existem
+    var gradiente = ctxHeroi.createLinearGradient(0, 0, 0, altura);
+    gradiente.addColorStop(0, cores.ceuEuropa);
+    gradiente.addColorStop(1, cores.ceuBarreiras);
+    ctxHeroi.fillStyle = gradiente;
+    ctxHeroi.fillRect(0, 0, largura, altura);
+
+    // estrelinhas em posições fixas, só pra dar um clima noturno
+    ctxHeroi.fillStyle = 'rgba(255, 255, 255, 0.8)';
+    var estrelas = [[20, 18], [55, 30], [95, 14], [140, 26], [180, 16], [220, 32], [255, 20]];
+    for (var i = 0; i < estrelas.length; i++) {
+        ctxHeroi.fillRect(estrelas[i][0], estrelas[i][1], 3, 3);
+    }
+
+    // troca de quadro da animação de corrida a cada ~0,12s
+    tempoDesdeTrocaDeQuadro += dt;
+    if (tempoDesdeTrocaDeQuadro > 0.12) {
+        tempoDesdeTrocaDeQuadro = 0;
+        quadroHeroiAtual = (quadroHeroiAtual + 1) % 4;
+    }
+
+    var quadrosDeCorrida = [sprites.patriciaCorrida1, sprites.patriciaCorrida2, sprites.patriciaCorrida3, sprites.patriciaCorrida4];
+    var sprite = quadrosDeCorrida[quadroHeroiAtual];
+
+    // mesma convenção de desenharPersonagem: a cor da roupa (jaleco) é
+    // escolhida na hora de desenhar
+    paletaPatricia.r = cores.jaleco;
+    desenharSprite(ctxHeroi, sprite.grade, sprite.paleta, largura / 2 - 40, altura - 110, 80, 100);
+}
+
+// loop só do canvas herói, separado do loop principal do jogo
+var ultimoTempoHeroi = null;
+function loopHeroiInicio(agora) {
+    if (ultimoTempoHeroi === null) {
+        ultimoTempoHeroi = agora;
+    }
+    var dt = (agora - ultimoTempoHeroi) / 1000;
+    ultimoTempoHeroi = agora;
+
+    desenharHeroiInicio(dt);
+    requestAnimationFrame(loopHeroiInicio);
+}
+
+if (ctxHeroi) {
+    requestAnimationFrame(loopHeroiInicio);
+}
