@@ -50,10 +50,37 @@ html, body {
     padding: 20px;
 }
 
+/* tela de início com um gradiente suave (mesmas cores de sempre, só um
+   degradê em vez de fundo liso) e uma entrada animada e sutil */
+#tela-inicio {
+    position: relative;
+    background: radial-gradient(circle at 50% 0%, var(--cor-caixa) 0%, var(--cor-fundo-geral) 70%);
+    animation: tela-inicio-entrada 0.6s ease-out;
+}
+
+@keyframes tela-inicio-entrada {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #tela-inicio {
+        animation: none;
+    }
+}
+
 .titulo-jogo {
     font-size: clamp(1.8rem, 6vw, 3rem);
     margin-bottom: 4px;
     color: var(--cor-destaque);
+    text-shadow: 0 0 22px var(--cor-destaque-brilho);
+    letter-spacing: 0.5px;
 }
 
 .subtitulo {
@@ -62,14 +89,34 @@ html, body {
     margin-bottom: 24px;
 }
 
+/* "cartão de vidro": o mesmo cor-caixa de sempre, só translúcido com um
+   brilho leve por trás (backdrop-filter), em vez de uma caixa lisa */
 .controles-info {
     max-width: 480px;
-    background: var(--cor-caixa);
-    border-radius: 10px;
-    padding: 14px 18px;
-    margin: 18px 0;
+    text-align: left;
+    background: rgba(38, 44, 64, 0.6); /* --cor-caixa com transparência */
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4);
+    border-radius: 14px;
+    padding: 16px 20px;
     font-size: 0.95rem;
     line-height: 1.5;
+}
+
+/* cada linha de controle ganha uma barrinha de destaque à esquerda e o
+   rótulo (dentro do <strong>) na cor de destaque, pra parecer uma lista
+   de verdade em vez de parágrafos soltos */
+.controles-info p {
+    position: relative;
+    margin: 10px 0;
+    padding-left: 14px;
+    border-left: 3px solid var(--cor-destaque);
+}
+
+.controles-info strong {
+    color: var(--cor-destaque);
 }
 
 /* ===================== BOTÕES ===================== */
@@ -84,11 +131,20 @@ html, body {
     margin: 8px;
     color: var(--cor-texto);
     background: var(--cor-botao);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
     touch-action: manipulation;
 }
 
 .botao:hover {
     background: var(--cor-botao-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+.botao:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 
 .botao-grande {
