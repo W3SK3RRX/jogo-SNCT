@@ -511,6 +511,10 @@ function prepararFase(indice) {
     laserAtivo = null;
     temporizadorLaser = 0;
 
+    // de propósito, maior que o intervalo normal usado lá na frente (em
+    // atualizar()): é um respiro pro jogador se situar assim que a fase
+    // começa (ou volta do cartão de conquista), antes da dificuldade
+    // "de verdade" entrar
     tempoProxObstaculo = aleatorioEntre(1.5, 2.5);
     tempoProxColetavel = aleatorioEntre(1, 2);
     tempoProxPaciente = aleatorioEntre(1.5, 3);
