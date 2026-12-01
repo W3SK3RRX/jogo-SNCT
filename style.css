@@ -16,6 +16,7 @@
     --cor-vida: #e74c3c;
     --cor-caixa: #262c40;
     --cor-destaque-brilho: rgba(255, 204, 0, 0.35); /* brilho do selo/medalha do cartão de conquista */
+    --cor-ambiente-fase: var(--cor-fundo-geral); /* cor ao redor do canvas; trocada pelo telas.js conforme a fase */
 }
 
 * {
@@ -166,9 +167,12 @@ html, body {
 }
 
 /* ===================== TELA DO JOGO / CANVAS ===================== */
+/* o espaço ao redor do canvas (fora das 16:9) ganha um brilho sutil na
+   cor do céu da fase atual, em vez de ficar só no fundo escuro liso */
 #tela-jogo {
     padding: 0;
     justify-content: center;
+    background: radial-gradient(ellipse 70% 70% at 50% 50%, var(--cor-ambiente-fase), var(--cor-fundo-geral) 85%);
 }
 
 #area-canvas {

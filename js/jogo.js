@@ -279,6 +279,7 @@ function atualizar(dt) {
         jogoEstado.distanciaPercorrida >= fase.duracao * fase.transicao.fracao) {
         jogoEstado.transicaoFeita = true;
         jogoEstado.cenarioAtual = fase.transicao.novoCenario;
+        atualizarCorAmbiente(fase.transicao.novoCenario);
         jogoEstado.opacidadeFlash = 1;
         mostrarAvisoTemporario(fase.transicao.aviso, 2500);
     }
@@ -498,6 +499,7 @@ function prepararFase(indice) {
     jogoEstado.transicaoFeita = false;
     jogoEstado.opacidadeFlash = 0;
     jogoEstado.cenarioAtual = fase.tipoCenario;
+    atualizarCorAmbiente(fase.tipoCenario);
     jogoEstado.pontosAoIniciarFase = jogoEstado.pontos;
     jogoEstado.invencivel = false;
     jogoEstado.tempoInvencivel = 0;

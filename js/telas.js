@@ -35,6 +35,13 @@ function mostrarTelaPrincipal(id) {
     telaPrincipalAtual = id;
 }
 
+// Atualiza a cor ambiente ao redor do canvas (variável CSS
+// --cor-ambiente-fase, usada em #tela-jogo no style.css), pra combinar
+// com o céu da fase atual. corDoCeu já existe em desenho.js.
+function atualizarCorAmbiente(tipoCenario) {
+    document.documentElement.style.setProperty('--cor-ambiente-fase', corDoCeu(tipoCenario));
+}
+
 // Mostra ou esconde um overlay (pausa ou cartão), que fica por cima do jogo
 function mostrarOverlay(id, mostrar) {
     var elemento = document.getElementById(id);
