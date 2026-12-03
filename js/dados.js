@@ -846,7 +846,10 @@ var fases = [
         temLaser: false,
         temAgachar: false,
         coletavel: { tipo: 'anotacao', pontos: 10 },
-        obstaculos: ['porta', 'cadeado', 'placa', 'papelada', 'holofote'],
+        // papelada e holofote aparecem 2x na lista de propósito: como o
+        // sorteio (sortearItem) é uniforme, repetir o nome aumenta a
+        // chance dele sair, sem precisar de um sistema de peso à parte
+        obstaculos: ['porta', 'cadeado', 'placa', 'papelada', 'papelada', 'holofote', 'holofote'],
         itemMarco: { tipo: 'feixe_laser', nome: 'Feixe de laser' },
         transicao: {
             fracao: 0.5,
