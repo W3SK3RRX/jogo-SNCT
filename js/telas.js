@@ -82,14 +82,6 @@ function atualizarHUD() {
         hudAjudados.classList.add('escondida');
     }
 
-    var hudRegistrados = document.getElementById('hud-registrados');
-    if (faseObj.temRegistro) {
-        hudRegistrados.classList.remove('escondida');
-        hudRegistrados.textContent = 'Casos registrados: ' + jogoEstado.casosRegistrados;
-    } else {
-        hudRegistrados.classList.add('escondida');
-    }
-
     // botão de ação genérico: rótulo e visibilidade mudam de acordo com
     // qual mecânica a fase atual tem (nenhuma fase tem mais de uma)
     var botaoAcao = document.getElementById('botao-laser');
@@ -98,9 +90,6 @@ function atualizarHUD() {
         botaoAcao.classList.remove('escondida');
     } else if (faseObj.temAgachar) {
         botaoAcao.textContent = 'AGACHAR';
-        botaoAcao.classList.remove('escondida');
-    } else if (faseObj.temRegistro) {
-        botaoAcao.textContent = 'REGISTRAR';
         botaoAcao.classList.remove('escondida');
     } else {
         botaoAcao.classList.add('escondida');

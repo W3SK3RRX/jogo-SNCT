@@ -565,42 +565,6 @@ var sprites = {
             ".............."
         ]
     },
-    // prancheta de dados (fase 3): não é coletável automático, precisa
-    // registrar apertando o botão de ação perto dela
-    painel: {
-        paleta: { 3: cores.texto, 4: cores.textoClaro, 2: cores.destaque, n: cores.texto },
-        grade: [
-            "..n3333n....",
-            ".n333333n...",
-            "n44444444n..",
-            "n42222224n..",
-            "n44444444n..",
-            "n42222224n..",
-            "n44444444n..",
-            "n42222224n..",
-            "n44444444n..",
-            "n44444444n..",
-            ".nnnnnnnn..."
-        ]
-    },
-    // mesmo painel, mas com as linhas de dados em verde: mostra que foi
-    // registrado (feedback visual pro jogador, não só o número no HUD)
-    painelRegistrado: {
-        paleta: { 3: cores.texto, 4: cores.textoClaro, 2: cores.itemMarco, n: cores.texto },
-        grade: [
-            "..n3333n....",
-            ".n333333n...",
-            "n44444444n..",
-            "n42222224n..",
-            "n44444444n..",
-            "n42222224n..",
-            "n44444444n..",
-            "n42222224n..",
-            "n44444444n..",
-            "n44444444n..",
-            ".nnnnnnnn..."
-        ]
-    },
     coletavelPadrao: {
         paleta: { 1: cores.coletavel, n: cores.texto },
         grade: [
@@ -707,6 +671,10 @@ var sprites = {
     }
 };
 
+// maca oscilante (fase 3): mesmo desenho da maca parada — só muda a
+// posição (em jogo.js), que passa a balançar em vez de ficar fixa
+sprites.maca_oscilante = sprites.maca;
+
 // porta alta (fase 4): só passa com o pulo carregado; reaproveita o
 // mesmo desenho da porta normal — desenharSprite estica a grade pro
 // tamanho que for pedido, então só muda o tamanho (em jogo.js), não o desenho
@@ -734,7 +702,6 @@ var fases = [
         velocidade: 315,
         temLaser: false,
         temAgachar: false,
-        temRegistro: false,
         temPuloCarregado: false,
         dica: 'Aperte ESPAÇO ou toque na tela para pular',
         coletavel: { tipo: 'estrela', pontos: 10 },
@@ -770,7 +737,6 @@ var fases = [
         velocidade: 355,
         temLaser: false,
         temAgachar: true,
-        temRegistro: false,
         temPuloCarregado: false,
         dica: 'Segure o botão de AGACHAR (ou ↓ / S) para passar por baixo dos avisos suspensos',
         coletavel: { tipo: 'livro', pontos: 10 },
@@ -806,12 +772,9 @@ var fases = [
         velocidade: 370,
         temLaser: false,
         temAgachar: false,
-        temRegistro: true,
         temPuloCarregado: false,
-        dica: 'Aperte REGISTRAR (ou X / Enter) perto de um painel para registrar o dado',
-        painel: { tipo: 'painel_dados', pontos: 20 },
         coletavel: { tipo: 'oculos', pontos: 10 },
-        obstaculos: ['maca', 'carrinho'],
+        obstaculos: ['maca', 'carrinho', 'maca_oscilante'],
         itemMarco: { tipo: 'prancheta', nome: 'Prancheta com os dados' },
         cartao: {
             titulo: 'Prancheta com os dados',
@@ -843,7 +806,6 @@ var fases = [
         velocidade: 405,
         temLaser: false,
         temAgachar: false,
-        temRegistro: false,
         temPuloCarregado: true,
         dica: 'Segure o botão de PULAR mais tempo para pular mais alto e vencer barreiras altas',
         coletavel: { tipo: 'anotacao', pontos: 10 },
@@ -884,7 +846,6 @@ var fases = [
         velocidade: 360,
         temLaser: true,
         temAgachar: false,
-        temRegistro: false,
         temPuloCarregado: false,
         coletavel: null,
         obstaculos: ['equipamento'],

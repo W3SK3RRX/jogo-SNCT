@@ -46,6 +46,13 @@ var PATRICIA_Y_CHAO = CHAO_Y - 60; // posição vertical quando está no chão
 var PATRICIA_ALTURA_AGACHADA = 42; // altura da Patricia agachada (menos da metade de 72)
 var ALTURA_SUSPENSAO = 54; // altura (acima do chão) do fundo do obstáculo suspenso
 
+// maca oscilante (fase 3): balança da posição de repouso (mesma altura
+// de uma maca parada) até AMPLITUDE_OSCILACAO*2 acima — nunca afunda no
+// chão, só levanta; por isso nunca fica mais fácil nem mais difícil de
+// pular que um obstáculo parado, só varia a leitura do movimento
+var AMPLITUDE_OSCILACAO = 14;
+var VELOCIDADE_OSCILACAO = 2 * Math.PI / 1.2; // 1 ciclo a cada 1,2s
+
 // tamanho de cada tipo de obstáculo (largura e altura em pixels)
 var TAMANHOS_OBSTACULOS = {
     hidrante: { largura: 26, altura: 46 },
@@ -54,6 +61,7 @@ var TAMANHOS_OBSTACULOS = {
     relogio: { largura: 30, altura: 30 },
     aviso_suspenso: { largura: 54, altura: 32, suspenso: true },
     maca: { largura: 50, altura: 36 },
+    maca_oscilante: { largura: 50, altura: 36, oscila: true },
     carrinho: { largura: 40, altura: 40 },
     porta: { largura: 40, altura: 70 },
     porta_alta: { largura: 40, altura: 110 },
@@ -69,7 +77,6 @@ var jogoEstado = {
     pontos: 0,
     pontosAoIniciarFase: 0,
     pessoasAjudadas: 0,
-    casosRegistrados: 0,
     distanciaPercorrida: 0,
     rodando: false,
     pausado: false,
@@ -98,7 +105,6 @@ var patricia = {
 var listaObstaculos = [];
 var listaColetaveis = [];
 var listaPacientes = [];
-var listaPaineis = [];
 var itemMarco = null;
 var laserAtivo = null;
 
@@ -106,7 +112,6 @@ var laserAtivo = null;
 var tempoProxObstaculo = 2;
 var tempoProxColetavel = 1.5;
 var tempoProxPaciente = 2;
-var tempoProxPainel = 2;
 var temporizadorLaser = 0;
 
 // ------------------- controle do tempo (deltaTime) -------------------
@@ -193,7 +198,11 @@ function gerarObstaculo() {
         x: LARGURA_JOGO + 20,
         y: y,
         largura: tamanho.largura,
-        altura: tamanho.altura
+        altura: tamanho.altura,
+        oscila: !!tamanho.oscila,
+        yBase: y,
+        tempoVida: 0,
+        faseOscilacao: aleatorioEntre(0, Math.PI * 2)
     });
 }
 
@@ -226,24 +235,6 @@ function gerarPaciente() {
         largura: 28,
         altura: 60,
         curado: false
-    });
-}
-
-function gerarPainel() {
-    var fase = fases[jogoEstado.faseAtual];
-    if (!fase.painel) {
-        return;
-    }
-    if (temItemPertoDoSpawn(listaObstaculos, ESPACO_MINIMO_ENTRE_ITENS)) {
-        return;
-    }
-    listaPaineis.push({
-        tipo: fase.painel.tipo,
-        x: LARGURA_JOGO + 20,
-        y: CHAO_Y - 70,
-        largura: 30,
-        altura: 40,
-        registrado: false
     });
 }
 
@@ -345,30 +336,8 @@ function dispararLaser() {
     temporizadorLaser = 0.5; // tempo de recarga
 }
 
-// Registra um painel de dados que esteja na frente da Patricia (só
-// existe na fase que tem temRegistro: true)
-function registrarDado() {
-    if (!jogoEstado.rodando || jogoEstado.pausado) {
-        return;
-    }
-    if (!fases[jogoEstado.faseAtual].temRegistro) {
-        return;
-    }
-    var hitboxPatricia = obterHitboxPatricia();
-    for (var i = 0; i < listaPaineis.length; i++) {
-        var painel = listaPaineis[i];
-        if (!painel.registrado && retangulosColidem(hitboxPatricia, painel)) {
-            painel.registrado = true;
-            jogoEstado.pontos += fases[jogoEstado.faseAtual].painel.pontos;
-            jogoEstado.casosRegistrados++;
-            return; // só registra um painel por aperto
-        }
-    }
-}
-
 // Dispara a ação do botão de ação (toque rápido), de acordo com o que
-// a fase atual tem: laser (fase 5) ou registrar dado (fase 3). Nas
-// fases sem nenhum dos dois, não faz nada.
+// a fase atual tem: só existe laser, na fase 5. Nas outras, não faz nada.
 function executarAcaoDaFase() {
     if (!jogoEstado.rodando || jogoEstado.pausado) {
         return;
@@ -376,8 +345,6 @@ function executarAcaoDaFase() {
     var fase = fases[jogoEstado.faseAtual];
     if (fase.temLaser) {
         dispararLaser();
-    } else if (fase.temRegistro) {
-        registrarDado();
     }
 }
 
@@ -416,8 +383,8 @@ function aoPressionarAcao() {
 }
 
 // Chamada ao soltar o botão/zona de ação. Levanta (se estava agachada) e
-// dispara a ação de toque rápido (laser/registrar) — na fase de agachar
-// essa ação não faz nada, porque temAgachar não liga temLaser/temRegistro.
+// dispara a ação de toque rápido (laser) — na fase de agachar essa ação
+// não faz nada, porque temAgachar não liga temLaser.
 function aoSoltarAcao() {
     if (!acaoPressionada) {
         return;
@@ -549,6 +516,12 @@ function atualizar(dt) {
         var obstaculo = listaObstaculos[i];
         obstaculo.x -= velocidade * dt;
 
+        if (obstaculo.oscila) {
+            obstaculo.tempoVida += dt;
+            obstaculo.y = obstaculo.yBase - AMPLITUDE_OSCILACAO +
+                AMPLITUDE_OSCILACAO * Math.sin(obstaculo.tempoVida * VELOCIDADE_OSCILACAO + obstaculo.faseOscilacao);
+        }
+
         if (!jogoEstado.invencivel && retangulosColidem(hitboxPatricia, obstaculo)) {
             perderVida();
         }
@@ -576,24 +549,6 @@ function atualizar(dt) {
         }
         if (coletavel.x + coletavel.largura < 0) {
             listaColetaveis.splice(c, 1);
-        }
-    }
-
-    // ---------------- painéis (só na fase de registrar dado) ----------------
-    // sem colisão automática: só registra quem aperta o botão de ação
-    // (registrarDado); um painel ignorado só some, sem punição
-    if (podeGerarCoisaNova && fase.painel) {
-        tempoProxPainel -= dt;
-        if (tempoProxPainel <= 0) {
-            gerarPainel();
-            tempoProxPainel = aleatorioEntre(2, 3.5);
-        }
-    }
-    for (var pn = listaPaineis.length - 1; pn >= 0; pn--) {
-        var p2 = listaPaineis[pn];
-        p2.x -= velocidade * dt;
-        if (p2.x + p2.largura < 0) {
-            listaPaineis.splice(pn, 1);
         }
     }
 
@@ -656,9 +611,6 @@ function desenhar() {
     }
     for (var p = 0; p < listaPacientes.length; p++) {
         desenharPaciente(ctx, listaPacientes[p]);
-    }
-    for (var pn2 = 0; pn2 < listaPaineis.length; pn2++) {
-        desenharPainel(ctx, listaPaineis[pn2]);
     }
     if (itemMarco) {
         desenharItemMarco(ctx, itemMarco);
@@ -724,7 +676,6 @@ function prepararFase(indice) {
     listaObstaculos = [];
     listaColetaveis = [];
     listaPacientes = [];
-    listaPaineis = [];
     itemMarco = null;
     laserAtivo = null;
     temporizadorLaser = 0;
@@ -736,7 +687,6 @@ function prepararFase(indice) {
     tempoProxObstaculo = aleatorioEntre(1.5, 2.5);
     tempoProxColetavel = aleatorioEntre(1, 2);
     tempoProxPaciente = aleatorioEntre(1.5, 3);
-    tempoProxPainel = aleatorioEntre(2, 3.5);
 
     patricia.y = PATRICIA_Y_CHAO;
     patricia.velocidadeY = 0;
@@ -763,7 +713,6 @@ function iniciarNovoJogo() {
     jogoEstado.pontos = 0;
     jogoEstado.vidas = 3;
     jogoEstado.pessoasAjudadas = 0;
-    jogoEstado.casosRegistrados = 0;
     jogoEstado.faseAtual = 0;
 
     prepararFase(0);

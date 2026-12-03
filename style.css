@@ -241,8 +241,7 @@ html, body {
     color: var(--cor-vida);
 }
 
-#hud-ajudados,
-#hud-registrados {
+#hud-ajudados {
     color: var(--cor-destaque);
 }
 
