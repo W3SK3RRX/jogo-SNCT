@@ -565,6 +565,24 @@ var sprites = {
             ".............."
         ]
     },
+    // prancheta de dados (fase 3): não é coletável automático, precisa
+    // registrar apertando o botão de ação perto dela
+    painel: {
+        paleta: { 3: cores.texto, 4: cores.textoClaro, 2: cores.destaque, n: cores.texto },
+        grade: [
+            "..n3333n....",
+            ".n333333n...",
+            "n44444444n..",
+            "n42222224n..",
+            "n44444444n..",
+            "n42222224n..",
+            "n44444444n..",
+            "n42222224n..",
+            "n44444444n..",
+            "n44444444n..",
+            ".nnnnnnnn..."
+        ]
+    },
     coletavelPadrao: {
         paleta: { 1: cores.coletavel, n: cores.texto },
         grade: [
@@ -693,6 +711,7 @@ var fases = [
         velocidade: 315,
         temLaser: false,
         temAgachar: false,
+        temRegistro: false,
         dica: 'Aperte ESPAÇO ou toque na tela para pular',
         coletavel: { tipo: 'estrela', pontos: 10 },
         obstaculos: ['hidrante', 'caixa'],
@@ -727,6 +746,7 @@ var fases = [
         velocidade: 355,
         temLaser: false,
         temAgachar: true,
+        temRegistro: false,
         dica: 'Segure o botão de AGACHAR (ou ↓ / S) para passar por baixo dos avisos suspensos',
         coletavel: { tipo: 'livro', pontos: 10 },
         obstaculos: ['pilha_provas', 'relogio', 'aviso_suspenso'],
@@ -761,6 +781,9 @@ var fases = [
         velocidade: 370,
         temLaser: false,
         temAgachar: false,
+        temRegistro: true,
+        dica: 'Aperte REGISTRAR (ou X / Enter) perto de um painel para registrar o dado',
+        painel: { tipo: 'painel_dados', pontos: 20 },
         coletavel: { tipo: 'oculos', pontos: 10 },
         obstaculos: ['maca', 'carrinho'],
         itemMarco: { tipo: 'prancheta', nome: 'Prancheta com os dados' },
@@ -794,6 +817,7 @@ var fases = [
         velocidade: 405,
         temLaser: false,
         temAgachar: false,
+        temRegistro: false,
         coletavel: { tipo: 'anotacao', pontos: 10 },
         obstaculos: ['porta', 'cadeado', 'placa'],
         itemMarco: { tipo: 'feixe_laser', nome: 'Feixe de laser' },
@@ -832,6 +856,7 @@ var fases = [
         velocidade: 360,
         temLaser: true,
         temAgachar: false,
+        temRegistro: false,
         coletavel: null,
         obstaculos: ['equipamento'],
         itemMarco: { tipo: 'patente', nome: 'Patente de 1988' },
