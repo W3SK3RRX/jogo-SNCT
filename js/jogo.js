@@ -236,6 +236,42 @@ function dispararLaser() {
     temporizadorLaser = 0.5; // tempo de recarga
 }
 
+// Dispara a ação do botão de ação (toque rápido), de acordo com o que
+// a fase atual tem: laser (fase 5) ou registrar dado (fase 3, tarefa
+// futura). Nas fases sem nenhum dos dois, não faz nada.
+function executarAcaoDaFase() {
+    if (!jogoEstado.rodando || jogoEstado.pausado) {
+        return;
+    }
+    var fase = fases[jogoEstado.faseAtual];
+    if (fase.temLaser) {
+        dispararLaser();
+    }
+}
+
+// Chamada ao pressionar o botão/zona/tecla de pular. Na fase com pulo
+// carregado (tarefa futura) vai começar a carregar em vez de pular na
+// hora; por enquanto só pula, como já era.
+function aoPressionarPular() {
+    pular();
+}
+
+// Chamada ao soltar o botão/zona/tecla de pular. Só importa na fase de
+// pulo carregado (tarefa futura); por enquanto não faz nada.
+function aoSoltarPular() {
+}
+
+// Chamada ao pressionar o botão/zona de ação. Só importa na fase de
+// agachar (tarefa futura); por enquanto não faz nada.
+function aoPressionarAcao() {
+}
+
+// Chamada ao soltar o botão/zona de ação. Dispara a ação de toque rápido
+// (laser/registrar) e, na fase de agachar (tarefa futura), levanta.
+function aoSoltarAcao() {
+    executarAcaoDaFase();
+}
+
 // Perder uma vida e ficar invencível por um tempinho
 function perderVida() {
     jogoEstado.vidas--;
@@ -748,18 +784,54 @@ function ligarControles() {
 
         if (tecla === ' ' || tecla === 'Spacebar' || tecla === 'ArrowUp' || tecla === 'w' || tecla === 'W') {
             evento.preventDefault();
-            pular();
+            aoPressionarPular();
         } else if (tecla === 'x' || tecla === 'X' || tecla === 'Enter') {
-            dispararLaser();
+            executarAcaoDaFase();
         } else if (tecla === 'p' || tecla === 'P' || tecla === 'Escape') {
             alternarPausa();
         }
     });
 
-    document.getElementById('toque-esquerda').addEventListener('click', pular);
-    document.getElementById('toque-direita').addEventListener('click', dispararLaser);
-    document.getElementById('botao-pular').addEventListener('click', pular);
-    document.getElementById('botao-laser').addEventListener('click', dispararLaser);
+    // "keyup" (soltar a tecla) só importa pro pulo, que pode ser segurado
+    // (pulo carregado da fase 4); as outras teclas não precisam dele
+    document.addEventListener('keyup', function (evento) {
+        var tecla = evento.key;
+        if (tecla === ' ' || tecla === 'Spacebar' || tecla === 'ArrowUp' || tecla === 'w' || tecla === 'W') {
+            aoSoltarPular();
+        }
+    });
+
+    // botão/zona de pular: reage a pressionar e soltar (não só clicar),
+    // pra dar tempo de segurar mais ou menos no pulo carregado da fase 4
+    document.getElementById('toque-esquerda').addEventListener('mousedown', aoPressionarPular);
+    document.getElementById('toque-esquerda').addEventListener('touchstart', aoPressionarPular);
+    document.getElementById('toque-esquerda').addEventListener('mouseup', aoSoltarPular);
+    document.getElementById('toque-esquerda').addEventListener('mouseleave', aoSoltarPular);
+    document.getElementById('toque-esquerda').addEventListener('touchend', aoSoltarPular);
+    document.getElementById('toque-esquerda').addEventListener('touchcancel', aoSoltarPular);
+
+    document.getElementById('botao-pular').addEventListener('mousedown', aoPressionarPular);
+    document.getElementById('botao-pular').addEventListener('touchstart', aoPressionarPular);
+    document.getElementById('botao-pular').addEventListener('mouseup', aoSoltarPular);
+    document.getElementById('botao-pular').addEventListener('mouseleave', aoSoltarPular);
+    document.getElementById('botao-pular').addEventListener('touchend', aoSoltarPular);
+    document.getElementById('botao-pular').addEventListener('touchcancel', aoSoltarPular);
+
+    // botão/zona de ação: na maioria das fases é um toque rápido (laser,
+    // registrar dado), mas na fase de agachar precisa ser segurado
+    document.getElementById('toque-direita').addEventListener('mousedown', aoPressionarAcao);
+    document.getElementById('toque-direita').addEventListener('touchstart', aoPressionarAcao);
+    document.getElementById('toque-direita').addEventListener('mouseup', aoSoltarAcao);
+    document.getElementById('toque-direita').addEventListener('mouseleave', aoSoltarAcao);
+    document.getElementById('toque-direita').addEventListener('touchend', aoSoltarAcao);
+    document.getElementById('toque-direita').addEventListener('touchcancel', aoSoltarAcao);
+
+    document.getElementById('botao-laser').addEventListener('mousedown', aoPressionarAcao);
+    document.getElementById('botao-laser').addEventListener('touchstart', aoPressionarAcao);
+    document.getElementById('botao-laser').addEventListener('mouseup', aoSoltarAcao);
+    document.getElementById('botao-laser').addEventListener('mouseleave', aoSoltarAcao);
+    document.getElementById('botao-laser').addEventListener('touchend', aoSoltarAcao);
+    document.getElementById('botao-laser').addEventListener('touchcancel', aoSoltarAcao);
 }
 
 // Pede pro navegador esconder a própria barra (endereço/status) e usar a
