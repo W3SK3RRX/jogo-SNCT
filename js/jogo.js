@@ -101,6 +101,11 @@ var patricia = {
     agachada: false
 };
 
+// true enquanto o jogador está segurando o botão/tecla de agachar (ver
+// iniciarAgachar/pararAgachar); não é o mesmo que patricia.agachada, que
+// só fica true quando isso E ela está no chão E a fase tem temAgachar
+var querAgachar = false;
+
 // ------------------- objetos na tela -------------------
 var listaObstaculos = [];
 var listaColetaveis = [];
@@ -271,20 +276,19 @@ function pular() {
     }
 }
 
-// Agacha (só funciona no chão, só na fase que tem temAgachar)
+// Marca que o jogador quer ficar agachado (levanta quando soltar). A
+// posição de verdade (patricia.agachada) só é decidida em atualizar(),
+// quadro a quadro, checando se ela está no chão e se a fase atual tem
+// temAgachar — assim, segurar o botão antes de aterrissar (ou durante a
+// descida de um pulo) não perde o agachar: funciona assim que ela toca
+// o chão, em vez de só reagir no instante exato do aperto.
 function iniciarAgachar() {
-    if (!jogoEstado.rodando || jogoEstado.pausado) {
-        return;
-    }
-    if (!fases[jogoEstado.faseAtual].temAgachar || !patricia.noChao) {
-        return;
-    }
-    patricia.agachada = true;
+    querAgachar = true;
 }
 
-// Levanta (pode ser chamada a qualquer momento, sem checagem)
+// Avisa que o jogador soltou o botão de agachar
 function pararAgachar() {
-    patricia.agachada = false;
+    querAgachar = false;
 }
 
 // Disparar o laser (só existe na fase que tem temLaser: true)
@@ -321,28 +325,15 @@ function executarAcaoDaFase() {
     }
 }
 
-// Guardam se o botão/zona de pular e o de ação estão realmente
-// pressionados agora. Sem isso, "soltar" (mouseup/mouseleave/touchend)
-// dispararia a ação sozinho só de o ponteiro passar por cima do
-// elemento (o navegador manda "mouseleave" mesmo sem ter apertado antes,
-// por exemplo ao arrastar o mouse de uma zona de toque pra outra) —
-// então só reagimos a "soltar" se o "pressionar" correspondente aconteceu.
-var pularPressionado = false;
+// Guarda se o botão/zona de ação está realmente pressionado agora. Sem
+// isso, "soltar" (mouseup/mouseleave/touchend) dispararia a ação sozinho
+// só de o ponteiro passar por cima do elemento (o navegador manda
+// "mouseleave" mesmo sem ter apertado antes, por exemplo ao arrastar o
+// mouse de uma zona de toque pra outra) — então só reagimos a "soltar"
+// se o "pressionar" correspondente aconteceu. O pulo não precisa desse
+// cuidado: ele age inteiro no pressionar, não tem nada pra fazer (nem
+// pra desfazer) quando solta.
 var acaoPressionada = false;
-
-// Chamada ao pressionar o botão/zona/tecla de pular.
-function aoPressionarPular() {
-    pularPressionado = true;
-    pular();
-}
-
-// Chamada ao soltar o botão/zona/tecla de pular.
-function aoSoltarPular() {
-    if (!pularPressionado) {
-        return;
-    }
-    pularPressionado = false;
-}
 
 // Chamada ao pressionar o botão/zona de ação. Na fase de agachar, começa
 // a agachar; nas outras fases não faz nada (a ação delas é no soltar).
@@ -430,6 +421,11 @@ function atualizar(dt) {
     if (patricia.noChao) {
         patricia.animacaoPerna += dt * 16;
     }
+
+    // decide se ela fica agachada neste quadro — reagachar sozinha assim
+    // que toca o chão, mesmo que o jogador já estivesse segurando o botão
+    // antes de aterrissar (ver comentário de iniciarAgachar)
+    patricia.agachada = querAgachar && patricia.noChao && fase.temAgachar;
 
     // invencibilidade temporária depois de levar um golpe
     if (jogoEstado.invencivel) {
@@ -672,6 +668,7 @@ function prepararFase(indice) {
     patricia.noChao = true;
     patricia.animacaoPerna = 0;
     patricia.agachada = false;
+    querAgachar = false;
 
     atualizarHUD();
 
@@ -810,16 +807,22 @@ function lerControleDeJogo() {
     var apertadoBaixo = !!(controle.buttons[13] && controle.buttons[13].pressed) || eixoVertical > 0.5;
     var apertadoCima = !!(controle.buttons[12] && controle.buttons[12].pressed) || eixoVertical < -0.5;
 
-    // "clicouX" só é true no exato quadro em que o botão foi apertado;
-    // "soltouX" só é true no exato quadro em que o botão foi solto (usado
-    // pelo agachar, que precisa saber a hora certa de levantar)
+    // segurar baixo = querer agachar, sempre (não só durante a partida):
+    // lido aqui, antes de qualquer "return" dos ramos abaixo, pra nunca
+    // perder a soltura do botão se ela acontecer com o jogo pausado ou
+    // com o cartão de conquista aberto
+    if (apertadoBaixo) {
+        iniciarAgachar();
+    } else {
+        pararAgachar();
+    }
+
+    // "clicouX" só é true no exato quadro em que o botão foi apertado
     var clicouA = apertadoA && !controleBotoesAnteriores.a;
-    var soltouA = !apertadoA && controleBotoesAnteriores.a;
     var clicouX = apertadoX && !controleBotoesAnteriores.x;
     var clicouB = apertadoB && !controleBotoesAnteriores.b;
     var clicouStart = apertadoStart && !controleBotoesAnteriores.start;
     var clicouBaixo = apertadoBaixo && !controleBotoesAnteriores.baixo;
-    var soltouBaixo = !apertadoBaixo && controleBotoesAnteriores.baixo;
     var clicouCima = apertadoCima && !controleBotoesAnteriores.cima;
 
     controleBotoesAnteriores.a = apertadoA;
@@ -867,14 +870,10 @@ function lerControleDeJogo() {
 
     // ---- partida rolando normalmente: controla a Patricia ----
     if (jogoEstado.rodando) {
-        // A pressiona/solta (igual ESPAÇO): pulo normal ou carregado,
-        // conforme a fase — mesmas funções usadas por teclado/toque
-        if (clicouA) aoPressionarPular();
-        if (soltouA) aoSoltarPular();
-        // baixo do D-pad pressiona/solta (igual ↓/S): agachar
-        if (clicouBaixo) iniciarAgachar();
-        if (soltouBaixo) pararAgachar();
-        // X (igual X/Enter): laser ou registrar dado, conforme a fase
+        // A (igual ESPAÇO/clique): pula — o agachar (D-pad baixo) já foi
+        // lido lá em cima, igual em qualquer tela
+        if (clicouA) pular();
+        // X (igual X/Enter): laser, na fase que tiver
         if (clicouX) executarAcaoDaFase();
         if (clicouStart) alternarPausa();
         return;
@@ -910,7 +909,7 @@ function ligarControles() {
 
         if (tecla === ' ' || tecla === 'Spacebar' || tecla === 'ArrowUp' || tecla === 'w' || tecla === 'W') {
             evento.preventDefault();
-            aoPressionarPular();
+            pular();
         } else if (tecla === 'x' || tecla === 'X' || tecla === 'Enter') {
             executarAcaoDaFase();
         } else if (tecla === 'ArrowDown' || tecla === 's' || tecla === 'S') {
@@ -921,36 +920,25 @@ function ligarControles() {
         }
     });
 
-    // "keyup" (soltar a tecla) importa pro pulo (só pra limpar o flag de
-    // pressionado) e pro agachar (fica agachada enquanto a tecla estiver
-    // segurada, levanta ao soltar)
+    // "keyup" (soltar a tecla) só importa pro agachar, que fica agachada
+    // enquanto a tecla estiver segurada e levanta ao soltar; o pulo age
+    // inteiro no "keydown", não tem nada pra fazer quando solta
     document.addEventListener('keyup', function (evento) {
         var tecla = evento.key;
-        if (tecla === ' ' || tecla === 'Spacebar' || tecla === 'ArrowUp' || tecla === 'w' || tecla === 'W') {
-            aoSoltarPular();
-        } else if (tecla === 'ArrowDown' || tecla === 's' || tecla === 'S') {
+        if (tecla === 'ArrowDown' || tecla === 's' || tecla === 'S') {
             pararAgachar();
         }
     });
 
-    // botão/zona de pular: reage a pressionar e soltar (não só clicar),
-    // pra "soltar" só contar quando teve um "pressionar" de verdade antes
-    document.getElementById('toque-esquerda').addEventListener('mousedown', aoPressionarPular);
-    document.getElementById('toque-esquerda').addEventListener('touchstart', aoPressionarPular);
-    document.getElementById('toque-esquerda').addEventListener('mouseup', aoSoltarPular);
-    document.getElementById('toque-esquerda').addEventListener('mouseleave', aoSoltarPular);
-    document.getElementById('toque-esquerda').addEventListener('touchend', aoSoltarPular);
-    document.getElementById('toque-esquerda').addEventListener('touchcancel', aoSoltarPular);
+    // zona/botão de pular: um toque/clique já pula na hora, não precisa
+    // reagir ao soltar
+    document.getElementById('toque-esquerda').addEventListener('mousedown', pular);
+    document.getElementById('toque-esquerda').addEventListener('touchstart', pular);
+    document.getElementById('botao-pular').addEventListener('mousedown', pular);
+    document.getElementById('botao-pular').addEventListener('touchstart', pular);
 
-    document.getElementById('botao-pular').addEventListener('mousedown', aoPressionarPular);
-    document.getElementById('botao-pular').addEventListener('touchstart', aoPressionarPular);
-    document.getElementById('botao-pular').addEventListener('mouseup', aoSoltarPular);
-    document.getElementById('botao-pular').addEventListener('mouseleave', aoSoltarPular);
-    document.getElementById('botao-pular').addEventListener('touchend', aoSoltarPular);
-    document.getElementById('botao-pular').addEventListener('touchcancel', aoSoltarPular);
-
-    // botão/zona de ação: na maioria das fases é um toque rápido (laser,
-    // registrar dado), mas na fase de agachar precisa ser segurado
+    // botão/zona de ação: na fase do laser é um toque rápido, na fase de
+    // agachar precisa ser segurado
     document.getElementById('toque-direita').addEventListener('mousedown', aoPressionarAcao);
     document.getElementById('toque-direita').addEventListener('touchstart', aoPressionarAcao);
     document.getElementById('toque-direita').addEventListener('mouseup', aoSoltarAcao);
