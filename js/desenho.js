@@ -625,7 +625,7 @@ function desenharPaciente(ctx, paciente) {
 // Desenha um painel de dados (fase 3) — o mesmo desenho, registrado ou não
 // -----------------------------------------------------------------------
 function desenharPainel(ctx, painel) {
-    var sprite = sprites.painel;
+    var sprite = painel.registrado ? sprites.painelRegistrado : sprites.painel;
     desenharSprite(ctx, sprite.grade, sprite.paleta, painel.x, painel.y, painel.largura, painel.altura);
 }
 

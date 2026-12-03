@@ -583,6 +583,24 @@ var sprites = {
             ".nnnnnnnn..."
         ]
     },
+    // mesmo painel, mas com as linhas de dados em verde: mostra que foi
+    // registrado (feedback visual pro jogador, não só o número no HUD)
+    painelRegistrado: {
+        paleta: { 3: cores.texto, 4: cores.textoClaro, 2: cores.itemMarco, n: cores.texto },
+        grade: [
+            "..n3333n....",
+            ".n333333n...",
+            "n44444444n..",
+            "n42222224n..",
+            "n44444444n..",
+            "n42222224n..",
+            "n44444444n..",
+            "n42222224n..",
+            "n44444444n..",
+            "n44444444n..",
+            ".nnnnnnnn..."
+        ]
+    },
     coletavelPadrao: {
         paleta: { 1: cores.coletavel, n: cores.texto },
         grade: [

@@ -15,13 +15,19 @@ var ctx = canvas.getContext('2d');
 var GRAVIDADE = 2200;          // pixels por segundo ao quadrado
 var FORCA_PULO = -720;         // velocidade inicial do pulo (negativo = para cima)
 
-// pulo carregado (só na fase 4): soltar na hora dá o pulo mínimo, segurar
-// até TEMPO_MAX_CARGA_PULO segundos dá o pulo máximo. Os números vêm de
-// v = raiz(2 * GRAVIDADE * altura_desejada): mínimo limpa os obstáculos
-// "normais" da fase (até 70px), máximo limpa o obstáculo alto (110px)
+// pulo carregado (só na fase 4): soltar na hora tem que ser um pulo
+// igual ao normal (por isso o mínimo é o próprio FORCA_PULO — um toque
+// rápido não pode ficar pior que nas outras fases); segurar até
+// TEMPO_MAX_CARGA_PULO segundos dá um pulo mais forte, que só esse
+// extra vence o obstáculo alto. Não basta olhar só a altura do pulo: o
+// obstáculo também tem largura, e a Patricia precisa estar no ar alto o
+// bastante durante todo o tempo em que ele está na frente dela — por
+// isso o mínimo (igual ao pulo normal) já teria margem de sobra pra
+// vencer os obstáculos baixos de sempre (até 70px), mas fica justo
+// demais pro obstáculo alto (110px); só o máximo vence esse com folga
 var TEMPO_MAX_CARGA_PULO = 0.35;
-var FORCA_PULO_CARREGADO_MIN = -620;
-var FORCA_PULO_CARREGADO_MAX = -780;
+var FORCA_PULO_CARREGADO_MIN = FORCA_PULO;
+var FORCA_PULO_CARREGADO_MAX = -790;
 
 // segundos antes do fim da fase em que paramos de gerar obstáculo novo,
 // coletável ou paciente — dá tempo de sobra pra tela ficar livre antes
@@ -378,19 +384,34 @@ function executarAcaoDaFase() {
 // Chamada ao pressionar o botão/zona/tecla de pular. Na fase com pulo
 // carregado começa a carregar; nas outras fases pula na hora (decidido
 // dentro de iniciarCargaPulo).
+// Guardam se o botão/zona de pular e o de ação estão realmente
+// pressionados agora. Sem isso, "soltar" (mouseup/mouseleave/touchend)
+// dispararia a ação sozinho só de o ponteiro passar por cima do
+// elemento (o navegador manda "mouseleave" mesmo sem ter apertado antes,
+// por exemplo ao arrastar o mouse de uma zona de toque pra outra) —
+// então só reagimos a "soltar" se o "pressionar" correspondente aconteceu.
+var pularPressionado = false;
+var acaoPressionada = false;
+
 function aoPressionarPular() {
+    pularPressionado = true;
     iniciarCargaPulo();
 }
 
 // Chamada ao soltar o botão/zona/tecla de pular. Só importa na fase de
 // pulo carregado (soltarPulo não faz nada se não estava carregando).
 function aoSoltarPular() {
+    if (!pularPressionado) {
+        return;
+    }
+    pularPressionado = false;
     soltarPulo();
 }
 
 // Chamada ao pressionar o botão/zona de ação. Na fase de agachar, começa
 // a agachar; nas outras fases não faz nada (a ação delas é no soltar).
 function aoPressionarAcao() {
+    acaoPressionada = true;
     iniciarAgachar();
 }
 
@@ -398,6 +419,10 @@ function aoPressionarAcao() {
 // dispara a ação de toque rápido (laser/registrar) — na fase de agachar
 // essa ação não faz nada, porque temAgachar não liga temLaser/temRegistro.
 function aoSoltarAcao() {
+    if (!acaoPressionada) {
+        return;
+    }
+    acaoPressionada = false;
     pararAgachar();
     executarAcaoDaFase();
 }
@@ -859,11 +884,16 @@ function lerControleDeJogo() {
     var apertadoBaixo = !!(controle.buttons[13] && controle.buttons[13].pressed) || eixoVertical > 0.5;
     var apertadoCima = !!(controle.buttons[12] && controle.buttons[12].pressed) || eixoVertical < -0.5;
 
-    // "clicouX" só é true no exato quadro em que o botão foi apertado
+    // "clicouX" só é true no exato quadro em que o botão foi apertado;
+    // "soltouX" só é true no exato quadro em que o botão foi solto (usado
+    // pelo pulo carregado e pelo agachar, que precisam saber a hora de soltar)
     var clicouA = apertadoA && !controleBotoesAnteriores.a;
+    var soltouA = !apertadoA && controleBotoesAnteriores.a;
+    var clicouX = apertadoX && !controleBotoesAnteriores.x;
     var clicouB = apertadoB && !controleBotoesAnteriores.b;
     var clicouStart = apertadoStart && !controleBotoesAnteriores.start;
     var clicouBaixo = apertadoBaixo && !controleBotoesAnteriores.baixo;
+    var soltouBaixo = !apertadoBaixo && controleBotoesAnteriores.baixo;
     var clicouCima = apertadoCima && !controleBotoesAnteriores.cima;
 
     controleBotoesAnteriores.a = apertadoA;
@@ -911,8 +941,15 @@ function lerControleDeJogo() {
 
     // ---- partida rolando normalmente: controla a Patricia ----
     if (jogoEstado.rodando) {
-        if (apertadoA) pular();          // já só pula se estiver no chão
-        if (apertadoX) dispararLaser();  // já tem recarga própria
+        // A pressiona/solta (igual ESPAÇO): pulo normal ou carregado,
+        // conforme a fase — mesmas funções usadas por teclado/toque
+        if (clicouA) aoPressionarPular();
+        if (soltouA) aoSoltarPular();
+        // baixo do D-pad pressiona/solta (igual ↓/S): agachar
+        if (clicouBaixo) iniciarAgachar();
+        if (soltouBaixo) pararAgachar();
+        // X (igual X/Enter): laser ou registrar dado, conforme a fase
+        if (clicouX) executarAcaoDaFase();
         if (clicouStart) alternarPausa();
         return;
     }
