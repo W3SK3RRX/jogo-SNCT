@@ -675,13 +675,21 @@ var sprites = {
 // posição (em jogo.js), que passa a balançar em vez de ficar fixa
 sprites.maca_oscilante = sprites.maca;
 
-// portão (fase 4): mesmo desenho da porta normal, só trocando a cor
-// conforme o estado — aberto (cinza apagado, não colide), avisando
-// (amarelo, ainda não colide, mas já mostra que vai fechar) e fechado
-// (igual à porta normal, colide)
-sprites.portaoAberto = { paleta: { 1: cores.vidaVazia, 2: cores.vidaVazia, 3: cores.vidaVazia, n: cores.vidaVazia }, grade: sprites.porta.grade };
-sprites.portaoAvisando = { paleta: { 1: cores.destaque, 2: cores.obstaculo, 3: cores.destaque, n: cores.texto }, grade: sprites.porta.grade };
-sprites.portaoFechado = sprites.porta;
+// papelada que persegue (fase 4): folhas esvoaçando, mais rápida que o
+// cenário (ver velocidadeExtra em jogo.js)
+sprites.papelada = {
+    paleta: { 4: cores.textoClaro, 3: cores.texto, 2: cores.obstaculo, n: cores.texto },
+    grade: [
+        ".n3333n......",
+        "n333333n.....",
+        "n34444433n...",
+        ".n22222n.n33n",
+        "..n444n.n333n",
+        "...n2n.n4443n",
+        ".......n444n.",
+        "........n33n."
+    ]
+};
 
 // -----------------------------------------------------------------------
 // Lista das 5 fases do jogo. Cada fase tem:
@@ -807,7 +815,7 @@ var fases = [
         temLaser: false,
         temAgachar: false,
         coletavel: { tipo: 'anotacao', pontos: 10 },
-        obstaculos: ['porta', 'cadeado', 'placa', 'portao'],
+        obstaculos: ['porta', 'cadeado', 'placa', 'papelada'],
         itemMarco: { tipo: 'feixe_laser', nome: 'Feixe de laser' },
         transicao: {
             fracao: 0.5,

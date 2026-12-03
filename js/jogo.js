@@ -15,13 +15,6 @@ var ctx = canvas.getContext('2d');
 var GRAVIDADE = 2200;          // pixels por segundo ao quadrado
 var FORCA_PULO = -720;         // velocidade inicial do pulo (negativo = para cima)
 
-// portão (fase 4): aberto não colide, avisando ainda não colide (só
-// prepara o jogador pro fechamento), fechado colide — igual a uma
-// porta normal, com o MESMO tamanho (por isso a mesma margem de pulo
-// que porta já tem continua valendo)
-var TEMPO_PORTAO_ABERTO = 1.4;
-var TEMPO_PORTAO_AVISANDO = 0.5;
-var TEMPO_PORTAO_FECHADO = 1.2;
 
 // segundos antes do fim da fase em que paramos de gerar obstáculo novo,
 // coletável ou paciente — dá tempo de sobra pra tela ficar livre antes
@@ -58,7 +51,7 @@ var TAMANHOS_OBSTACULOS = {
     maca_oscilante: { largura: 50, altura: 36, oscila: true },
     carrinho: { largura: 40, altura: 40 },
     porta: { largura: 40, altura: 70 },
-    portao: { largura: 40, altura: 70, portao: true },
+    papelada: { largura: 44, altura: 32, velocidadeExtra: 1.3 },
     cadeado: { largura: 30, altura: 34 },
     placa: { largura: 50, altura: 30 },
     equipamento: { largura: 40, altura: 50 }
@@ -195,7 +188,7 @@ function gerarObstaculo() {
         yBase: y,
         tempoVida: 0,
         faseOscilacao: aleatorioEntre(0, Math.PI * 2),
-        estadoPortao: tamanho.portao ? 'aberto' : null,
+        velocidadeExtra: tamanho.velocidadeExtra || 1,
         tempoEstado: 0
     });
 }
@@ -469,7 +462,7 @@ function atualizar(dt) {
     }
     for (var i = listaObstaculos.length - 1; i >= 0; i--) {
         var obstaculo = listaObstaculos[i];
-        obstaculo.x -= velocidade * dt;
+        obstaculo.x -= velocidade * obstaculo.velocidadeExtra * dt;
 
         if (obstaculo.oscila) {
             obstaculo.tempoVida += dt;
@@ -477,22 +470,7 @@ function atualizar(dt) {
                 AMPLITUDE_OSCILACAO * Math.sin(obstaculo.tempoVida * VELOCIDADE_OSCILACAO + obstaculo.faseOscilacao);
         }
 
-        if (obstaculo.estadoPortao) {
-            obstaculo.tempoEstado += dt;
-            if (obstaculo.estadoPortao === 'aberto' && obstaculo.tempoEstado >= TEMPO_PORTAO_ABERTO) {
-                obstaculo.estadoPortao = 'avisando';
-                obstaculo.tempoEstado = 0;
-            } else if (obstaculo.estadoPortao === 'avisando' && obstaculo.tempoEstado >= TEMPO_PORTAO_AVISANDO) {
-                obstaculo.estadoPortao = 'fechado';
-                obstaculo.tempoEstado = 0;
-            } else if (obstaculo.estadoPortao === 'fechado' && obstaculo.tempoEstado >= TEMPO_PORTAO_FECHADO) {
-                obstaculo.estadoPortao = 'aberto';
-                obstaculo.tempoEstado = 0;
-            }
-        }
-
-        var portaoColide = !obstaculo.estadoPortao || obstaculo.estadoPortao === 'fechado';
-        if (!jogoEstado.invencivel && portaoColide && retangulosColidem(hitboxPatricia, obstaculo)) {
+        if (!jogoEstado.invencivel && retangulosColidem(hitboxPatricia, obstaculo)) {
             perderVida();
         }
         if (obstaculo.x + obstaculo.largura < 0) {
