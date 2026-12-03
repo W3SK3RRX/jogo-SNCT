@@ -37,8 +37,9 @@ var ALTURA_SUSPENSAO = 54; // altura (acima do chão) do fundo do obstáculo sus
 // de uma maca parada) até AMPLITUDE_OSCILACAO*2 acima — nunca afunda no
 // chão, só levanta. No pico ela fica um pouco mais alta (e por isso um
 // pouco mais justa de pular) que uma maca parada, mas ainda com folga
-// de sobra (testado: margem parecida com a de uma porta, bem acima do
-// tempo de pulo inteiro)
+// de sobra: no pico, o tempo no ar acima dela (~0,45s) é o dobro do
+// tempo que ela leva pra passar (~0,22s) — margem parecida com a de
+// uma porta na fase 4
 var AMPLITUDE_OSCILACAO = 14;
 var VELOCIDADE_OSCILACAO = 2 * Math.PI / 1.2; // 1 ciclo a cada 1,2s
 
