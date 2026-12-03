@@ -35,8 +35,10 @@ var ALTURA_SUSPENSAO = 54; // altura (acima do chão) do fundo do obstáculo sus
 
 // maca oscilante (fase 3): balança da posição de repouso (mesma altura
 // de uma maca parada) até AMPLITUDE_OSCILACAO*2 acima — nunca afunda no
-// chão, só levanta; por isso nunca fica mais fácil nem mais difícil de
-// pular que um obstáculo parado, só varia a leitura do movimento
+// chão, só levanta. No pico ela fica um pouco mais alta (e por isso um
+// pouco mais justa de pular) que uma maca parada, mas ainda com folga
+// de sobra (testado: margem parecida com a de uma porta, bem acima do
+// tempo de pulo inteiro)
 var AMPLITUDE_OSCILACAO = 14;
 var VELOCIDADE_OSCILACAO = 2 * Math.PI / 1.2; // 1 ciclo a cada 1,2s
 
@@ -45,11 +47,11 @@ var VELOCIDADE_OSCILACAO = 2 * Math.PI / 1.2; // 1 ciclo a cada 1,2s
 // validada. Os tempos abaixo foram escolhidos (e confirmados por
 // simulação quadro a quadro, não só pela altura do pulo) pra garantir
 // que todo holofote já esteja aceso no instante em que cruza a
-// Patricia: o tempo de viagem do nascimento até ela, na velocidade da
-// fase 4, é de ~1,71s a ~1,90s (largura da Patricia + do holofote
-// dividido pela velocidade) — por isso apagado+avisando somam só 1s
-// (bem antes do holofote chegar nela) e aceso dura 1,3s (até uns 2,3s,
-// bem depois dela já ter passado)
+// Patricia: ele nasce em x=820 e a Patricia fica em x≈92,5-125,5, então
+// na velocidade da fase 4 (405) ele passa por ela entre
+// (820-125,5)/405≈1,71s e (820-52,5)/405≈1,90s depois de nascer — por
+// isso apagado+avisando somam só 1s (bem antes de 1,71s) e aceso dura
+// 1,3s (até uns 2,3s, bem depois de 1,90s)
 var TEMPO_HOLOFOTE_APAGADO = 0.6;
 var TEMPO_HOLOFOTE_AVISANDO = 0.4;
 var TEMPO_HOLOFOTE_ACESO = 1.3;
@@ -460,13 +462,19 @@ function atualizar(dt) {
     // bem mais perto, exigindo dois pulos certos em seguida — pra não dar
     // pra passar a fase só cutucando espaço sempre no mesmo ritmo. mesmo
     // na dupla o intervalo mínimo de 0,85 s continua maior que o tempo de
-    // pulo inteiro (uns 0,65 s), então sempre dá pra pular os dois
+    // pulo inteiro (uns 0,65 s), então sempre dá pra pular os dois — EXCETO
+    // que não dá pra saber de antemão se o próximo vai ser uma papelada
+    // (fase 4), que chega ~0,4s mais cedo que o previsto por ser mais
+    // rápida que o cenário (velocidadeExtra); por isso, só nas fases que
+    // têm papelada na lista, a dupla já nasce com esse tempo a mais, pra
+    // segurar mesmo no pior caso
     if (podeGerarCoisaNova) {
         tempoProxObstaculo -= dt;
         if (tempoProxObstaculo <= 0) {
             gerarObstaculo();
+            var temPapelada = fase.obstaculos.indexOf('papelada') !== -1;
             if (Math.random() < 0.3) {
-                tempoProxObstaculo = aleatorioEntre(0.85, 1.05);
+                tempoProxObstaculo = temPapelada ? aleatorioEntre(1.25, 1.45) : aleatorioEntre(0.85, 1.05);
             } else {
                 tempoProxObstaculo = aleatorioEntre(1, 1.6);
             }
@@ -813,23 +821,28 @@ function lerControleDeJogo() {
     var apertadoBaixo = !!(controle.buttons[13] && controle.buttons[13].pressed) || eixoVertical > 0.5;
     var apertadoCima = !!(controle.buttons[12] && controle.buttons[12].pressed) || eixoVertical < -0.5;
 
-    // segurar baixo = querer agachar, sempre (não só durante a partida):
-    // lido aqui, antes de qualquer "return" dos ramos abaixo, pra nunca
-    // perder a soltura do botão se ela acontecer com o jogo pausado ou
-    // com o cartão de conquista aberto
-    if (apertadoBaixo) {
-        iniciarAgachar();
-    } else {
-        pararAgachar();
-    }
-
-    // "clicouX" só é true no exato quadro em que o botão foi apertado
+    // "clicouX" só é true no exato quadro em que o botão foi apertado;
+    // "soltouX" só é true no exato quadro em que foi solto
     var clicouA = apertadoA && !controleBotoesAnteriores.a;
     var clicouX = apertadoX && !controleBotoesAnteriores.x;
     var clicouB = apertadoB && !controleBotoesAnteriores.b;
     var clicouStart = apertadoStart && !controleBotoesAnteriores.start;
     var clicouBaixo = apertadoBaixo && !controleBotoesAnteriores.baixo;
+    var soltouBaixo = !apertadoBaixo && controleBotoesAnteriores.baixo;
     var clicouCima = apertadoCima && !controleBotoesAnteriores.cima;
+
+    // segurar baixo = querer agachar: só reage no instante de apertar ou
+    // soltar (não em todo quadro — senão, com o controle só conectado e
+    // sem ninguém mexer no D-pad, ele ficaria "soltando" o agachar toda
+    // hora e atrapalharia quem está jogando de teclado/toque). Lido aqui,
+    // antes de qualquer "return" dos ramos abaixo, pra nunca perder a
+    // soltura do botão se ela acontecer com o jogo pausado ou com o
+    // cartão de conquista aberto
+    if (clicouBaixo) {
+        iniciarAgachar();
+    } else if (soltouBaixo) {
+        pararAgachar();
+    }
 
     controleBotoesAnteriores.a = apertadoA;
     controleBotoesAnteriores.b = apertadoB;
@@ -903,6 +916,15 @@ function loopControle() {
 }
 
 function ligarControles() {
+    // se a janela perder o foco (trocar de aba, Alt+Tab) enquanto um
+    // botão está sendo segurado, o jogo nunca recebe o "soltar"
+    // correspondente (o evento acontece fora da página) — solta tudo
+    // por segurança quando isso acontece, pra não ficar presa agachada
+    window.addEventListener('blur', function () {
+        pararAgachar();
+        acaoPressionada = false;
+    });
+
     document.addEventListener('keydown', function (evento) {
         // se a tecla ficar pressionada, o navegador manda vários "keydown"
         // seguidos (auto-repeat); ignoramos esses repetidos pra segurar

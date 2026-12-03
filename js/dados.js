@@ -694,8 +694,7 @@ sprites.papelada = {
 };
 
 // holofote de escrutínio (fase 4): um facho de luz vertical, a mesma
-// forma nos 3 estados — só muda a cor (apagado/avisando/aceso), igual o
-// painel da v2 fazia com registrado/não registrado
+// forma nos 3 estados — só muda a cor (apagado/avisando/aceso)
 var gradeHolofote = [
     ".n11n.",
     "n1111n",

@@ -4,7 +4,8 @@ Jogo educativo sobre a vida de **Patricia Era Bath**, feito para a SNCT. É um
 "jogo do dinossauro" com 5 fases: a Patricia corre sozinha e o jogador
 **pula** para desviar de obstáculos e pegar itens — e cada fase de 2 a 4
 soma um elemento novo (agachar na fase 2, uma maca que balança na fase 3,
-um portão que abre e fecha na fase 4), além do laser da fase 5.
+uma papelada que persegue e um holofote de escrutínio na fase 4), além do
+laser da fase 5.
 
 ## Como abrir o jogo
 
@@ -23,7 +24,7 @@ instalar nada. Funciona no notebook, no celular e no computador do estande.
 A mecânica de agachar é **exclusiva da fase 2** (um flag `temAgachar` em
 `fases`, dentro de `js/dados.js`) — por isso usa o mesmo botão/zona da
 direita do laser (`fase.temLaser`), só trocando de rótulo (`atualizarHUD`,
-em `js/telas.js`). A maca oscilante da fase 3 e o portão da fase 4 não
+em `js/telas.js`). A maca oscilante e a papelada/o holofote da fase 4 não
 precisam de nenhum botão — são só tipos de obstáculo novos (`gerarObstaculo`/
 `atualizar`, em `js/jogo.js`).
 
