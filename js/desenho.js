@@ -568,7 +568,16 @@ function desenharPersonagem(ctx, patricia, faseIndice, tempoInvencivel) {
 // dados.js (a chave é o mesmo texto usado em obstaculo.tipo).
 // -----------------------------------------------------------------------
 function desenharObstaculo(ctx, obstaculo) {
-    var sprite = sprites[obstaculo.tipo];
+    var sprite;
+    if (obstaculo.estadoHolofote === 'apagado') {
+        sprite = sprites.holofoteApagado;
+    } else if (obstaculo.estadoHolofote === 'avisando') {
+        sprite = sprites.holofoteAvisando;
+    } else if (obstaculo.estadoHolofote === 'aceso') {
+        sprite = sprites.holofoteAceso;
+    } else {
+        sprite = sprites[obstaculo.tipo];
+    }
     if (!sprite) {
         return;
     }

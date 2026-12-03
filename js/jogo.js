@@ -40,6 +40,20 @@ var ALTURA_SUSPENSAO = 54; // altura (acima do chão) do fundo do obstáculo sus
 var AMPLITUDE_OSCILACAO = 14;
 var VELOCIDADE_OSCILACAO = 2 * Math.PI / 1.2; // 1 ciclo a cada 1,2s
 
+// holofote de escrutínio (fase 4): apagado e avisando não colidem,
+// aceso colide — mesmo tamanho da porta, pra herdar a margem de pulo já
+// validada. Os tempos abaixo foram escolhidos (e confirmados por
+// simulação quadro a quadro, não só pela altura do pulo) pra garantir
+// que todo holofote já esteja aceso no instante em que cruza a
+// Patricia: o tempo de viagem do nascimento até ela, na velocidade da
+// fase 4, é de ~1,71s a ~1,90s (largura da Patricia + do holofote
+// dividido pela velocidade) — por isso apagado+avisando somam só 1s
+// (bem antes do holofote chegar nela) e aceso dura 1,3s (até uns 2,3s,
+// bem depois dela já ter passado)
+var TEMPO_HOLOFOTE_APAGADO = 0.6;
+var TEMPO_HOLOFOTE_AVISANDO = 0.4;
+var TEMPO_HOLOFOTE_ACESO = 1.3;
+
 // tamanho de cada tipo de obstáculo (largura e altura em pixels)
 var TAMANHOS_OBSTACULOS = {
     hidrante: { largura: 26, altura: 46 },
@@ -52,6 +66,7 @@ var TAMANHOS_OBSTACULOS = {
     carrinho: { largura: 40, altura: 40 },
     porta: { largura: 40, altura: 70 },
     papelada: { largura: 44, altura: 32, velocidadeExtra: 1.3 },
+    holofote: { largura: 40, altura: 70, holofote: true },
     cadeado: { largura: 30, altura: 34 },
     placa: { largura: 50, altura: 30 },
     equipamento: { largura: 40, altura: 50 }
@@ -189,6 +204,7 @@ function gerarObstaculo() {
         tempoVida: 0,
         faseOscilacao: aleatorioEntre(0, Math.PI * 2),
         velocidadeExtra: tamanho.velocidadeExtra || 1,
+        estadoHolofote: tamanho.holofote ? 'apagado' : null,
         tempoEstado: 0
     });
 }
@@ -470,7 +486,22 @@ function atualizar(dt) {
                 AMPLITUDE_OSCILACAO * Math.sin(obstaculo.tempoVida * VELOCIDADE_OSCILACAO + obstaculo.faseOscilacao);
         }
 
-        if (!jogoEstado.invencivel && retangulosColidem(hitboxPatricia, obstaculo)) {
+        if (obstaculo.estadoHolofote) {
+            obstaculo.tempoEstado += dt;
+            if (obstaculo.estadoHolofote === 'apagado' && obstaculo.tempoEstado >= TEMPO_HOLOFOTE_APAGADO) {
+                obstaculo.estadoHolofote = 'avisando';
+                obstaculo.tempoEstado = 0;
+            } else if (obstaculo.estadoHolofote === 'avisando' && obstaculo.tempoEstado >= TEMPO_HOLOFOTE_AVISANDO) {
+                obstaculo.estadoHolofote = 'aceso';
+                obstaculo.tempoEstado = 0;
+            } else if (obstaculo.estadoHolofote === 'aceso' && obstaculo.tempoEstado >= TEMPO_HOLOFOTE_ACESO) {
+                obstaculo.estadoHolofote = 'apagado';
+                obstaculo.tempoEstado = 0;
+            }
+        }
+
+        var holofoteColide = !obstaculo.estadoHolofote || obstaculo.estadoHolofote === 'aceso';
+        if (!jogoEstado.invencivel && holofoteColide && retangulosColidem(hitboxPatricia, obstaculo)) {
             perderVida();
         }
         if (obstaculo.x + obstaculo.largura < 0) {

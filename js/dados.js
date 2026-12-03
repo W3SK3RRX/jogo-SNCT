@@ -691,6 +691,36 @@ sprites.papelada = {
     ]
 };
 
+// holofote de escrutínio (fase 4): um facho de luz vertical, a mesma
+// forma nos 3 estados — só muda a cor (apagado/avisando/aceso), igual o
+// painel da v2 fazia com registrado/não registrado
+var gradeHolofote = [
+    ".n11n.",
+    "n1111n",
+    "n1111n",
+    "n1111n",
+    "n1111n",
+    "n1111n",
+    "n1111n",
+    "n1111n",
+    "n1111n",
+    "n1111n",
+    "n1111n",
+    "n1111n",
+    "n1111n",
+    "n1111n",
+    "n1111n",
+    "n1111n",
+    "n1111n",
+    "n1111n",
+    "n1111n",
+    "n1111n",
+    ".n11n."
+];
+sprites.holofoteApagado = { paleta: { 1: cores.vidaVazia, n: cores.texto }, grade: gradeHolofote };
+sprites.holofoteAvisando = { paleta: { 1: cores.obstaculo, n: cores.texto }, grade: gradeHolofote };
+sprites.holofoteAceso = { paleta: { 1: cores.destaque, n: cores.texto }, grade: gradeHolofote };
+
 // -----------------------------------------------------------------------
 // Lista das 5 fases do jogo. Cada fase tem:
 // - duracao: quantos segundos de corrida até o item do marco aparecer
@@ -815,7 +845,7 @@ var fases = [
         temLaser: false,
         temAgachar: false,
         coletavel: { tipo: 'anotacao', pontos: 10 },
-        obstaculos: ['porta', 'cadeado', 'placa', 'papelada'],
+        obstaculos: ['porta', 'cadeado', 'placa', 'papelada', 'holofote'],
         itemMarco: { tipo: 'feixe_laser', nome: 'Feixe de laser' },
         transicao: {
             fracao: 0.5,
