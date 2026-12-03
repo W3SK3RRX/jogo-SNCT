@@ -538,11 +538,19 @@ function desenharPersonagem(ctx, patricia, faseIndice, tempoInvencivel) {
         return;
     }
 
-    // escolhe a pose: parada/pulando (pernas juntas) ou um dos 4 quadros
-    // do ciclo de corrida, de acordo com o tempo de animação
+    // escolhe a pose: pulando, agachada, ou parada/um dos 4 quadros do
+    // ciclo de corrida, de acordo com o tempo de animação
     var sprite;
+    var altura = PATRICIA_ALTURA;
+    var y = patricia.y;
     if (!patricia.noChao) {
         sprite = sprites.patriciaPulo;
+    } else if (patricia.agachada) {
+        sprite = sprites.patriciaAgachada;
+        altura = PATRICIA_ALTURA_AGACHADA;
+        // mantém os pés no chão, só o topo do corpo desce (mesma conta
+        // de obterHitboxPatricia, em jogo.js)
+        y = patricia.y + (PATRICIA_ALTURA - PATRICIA_ALTURA_AGACHADA);
     } else {
         var quadros = [sprites.patriciaCorrida1, sprites.patriciaCorrida2, sprites.patriciaCorrida3, sprites.patriciaCorrida4];
         var indice = Math.floor(patricia.animacaoPerna / (Math.PI / 2)) % quadros.length;
@@ -552,7 +560,7 @@ function desenharPersonagem(ctx, patricia, faseIndice, tempoInvencivel) {
     // a cor da roupa muda a partir da fase 2 (jaleco branco)
     paletaPatricia.r = faseIndice >= 1 ? cores.jaleco : cores.roupaFase1;
 
-    desenharSprite(ctx, sprite.grade, sprite.paleta, patricia.x, patricia.y, PATRICIA_LARGURA, PATRICIA_ALTURA);
+    desenharSprite(ctx, sprite.grade, sprite.paleta, patricia.x, y, PATRICIA_LARGURA, altura);
 }
 
 // -----------------------------------------------------------------------

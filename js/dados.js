@@ -269,6 +269,24 @@ var sprites = {
             ".................."
         ]
     },
+    // pose agachada (fase 2): corpo curvado pra frente, mais baixa que as
+    // outras poses — por isso a grade é mais larga que alta
+    patriciaAgachada: {
+        paleta: paletaPatricia,
+        grade: [
+            "...nccccn......",
+            "..ncccccccn....",
+            "..ncpppppcn....",
+            "...npppppn.....",
+            "..nrrrrrrrrn...",
+            ".nrrrrrrrrrrn..",
+            "nrrrrrrrrrrrrn.",
+            "nrrrkkkkkrrrrn.",
+            ".nkkkkkkkkkkn..",
+            "..nkkkk.kkkkn..",
+            "...nnnn..nnnn.."
+        ]
+    },
 
     // --------- obstáculos (as chaves são iguais ao `tipo` usado em fases) ---------
     hidrante: {
@@ -349,6 +367,22 @@ var sprites = {
             ".n11111111n.",
             "..nn1111nn..",
             "....n33n...."
+        ]
+    },
+    // aviso suspenso (fase 2): fica no ar, pendurado — só passa por baixo
+    // agachando; em pé ou pulando bate nele
+    aviso_suspenso: {
+        paleta: { 1: cores.destaque, 2: cores.texto, n: cores.texto },
+        grade: [
+            "...n......n...",
+            "...n......n...",
+            "n............n",
+            "n1111111111n..",
+            "n1221111221n..",
+            "n1111221111n..",
+            "n1221111221n..",
+            "n1111111111n..",
+            ".nnnnnnnnnn..."
         ]
     },
     maca: {
@@ -658,6 +692,8 @@ var fases = [
         duracao: 35,
         velocidade: 315,
         temLaser: false,
+        temAgachar: false,
+        dica: 'Aperte ESPAÇO ou toque na tela para pular',
         coletavel: { tipo: 'estrela', pontos: 10 },
         obstaculos: ['hidrante', 'caixa'],
         itemMarco: { tipo: 'kit_quimica', nome: 'Kit de química' },
@@ -690,8 +726,10 @@ var fases = [
         duracao: 40,
         velocidade: 355,
         temLaser: false,
+        temAgachar: true,
+        dica: 'Segure o botão de AGACHAR (ou ↓ / S) para passar por baixo dos avisos suspensos',
         coletavel: { tipo: 'livro', pontos: 10 },
-        obstaculos: ['pilha_provas', 'relogio'],
+        obstaculos: ['pilha_provas', 'relogio', 'aviso_suspenso'],
         itemMarco: { tipo: 'diploma', nome: 'Diploma de Medicina' },
         cartao: {
             titulo: 'Diploma de Medicina',
@@ -722,6 +760,7 @@ var fases = [
         duracao: 40,
         velocidade: 370,
         temLaser: false,
+        temAgachar: false,
         coletavel: { tipo: 'oculos', pontos: 10 },
         obstaculos: ['maca', 'carrinho'],
         itemMarco: { tipo: 'prancheta', nome: 'Prancheta com os dados' },
@@ -754,6 +793,7 @@ var fases = [
         duracao: 45,
         velocidade: 405,
         temLaser: false,
+        temAgachar: false,
         coletavel: { tipo: 'anotacao', pontos: 10 },
         obstaculos: ['porta', 'cadeado', 'placa'],
         itemMarco: { tipo: 'feixe_laser', nome: 'Feixe de laser' },
@@ -791,6 +831,7 @@ var fases = [
         duracao: 60,
         velocidade: 360,
         temLaser: true,
+        temAgachar: false,
         coletavel: null,
         obstaculos: ['equipamento'],
         itemMarco: { tipo: 'patente', nome: 'Patente de 1988' },
@@ -821,9 +862,6 @@ var fases = [
         ]
     }
 ];
-
-// Mensagem mostrada na fase 1, nos primeiros segundos, para ensinar a jogar
-var dicaInicial = 'Aperte ESPAÇO ou toque na tela para pular';
 
 // Texto e dados da tela final (quando o jogador vence o jogo)
 var textoFinal = {

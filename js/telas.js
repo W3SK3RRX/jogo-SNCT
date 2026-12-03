@@ -82,20 +82,25 @@ function atualizarHUD() {
         hudAjudados.classList.add('escondida');
     }
 
-    // o botão de laser só aparece na fase que tem laser
-    var botaoLaser = document.getElementById('botao-laser');
+    // botão de ação genérico: rótulo e visibilidade mudam de acordo com
+    // qual mecânica a fase atual tem (nenhuma fase tem mais de uma)
+    var botaoAcao = document.getElementById('botao-laser');
     if (faseObj.temLaser) {
-        botaoLaser.classList.remove('escondida');
+        botaoAcao.textContent = 'LASER';
+        botaoAcao.classList.remove('escondida');
+    } else if (faseObj.temAgachar) {
+        botaoAcao.textContent = 'AGACHAR';
+        botaoAcao.classList.remove('escondida');
     } else {
-        botaoLaser.classList.add('escondida');
+        botaoAcao.classList.add('escondida');
     }
 }
 
-// Mostra ou esconde a dica de "aperte espaço para pular" (fase 1, início)
-function mostrarDicaInicial(mostrar) {
+// Mostra ou esconde a dica inicial de uma fase (texto vem de fase.dica)
+function mostrarDicaInicial(texto) {
     var el = document.getElementById('dica-inicial');
-    if (mostrar) {
-        el.textContent = dicaInicial;
+    if (texto) {
+        el.textContent = texto;
         el.classList.remove('escondida');
     } else {
         el.classList.add('escondida');

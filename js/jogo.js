@@ -29,12 +29,16 @@ var PATRICIA_LARGURA = 38;
 var PATRICIA_ALTURA = 72;
 var PATRICIA_Y_CHAO = CHAO_Y - 60; // posição vertical quando está no chão
 
+var PATRICIA_ALTURA_AGACHADA = 42; // altura da Patricia agachada (menos da metade de 72)
+var ALTURA_SUSPENSAO = 54; // altura (acima do chão) do fundo do obstáculo suspenso
+
 // tamanho de cada tipo de obstáculo (largura e altura em pixels)
 var TAMANHOS_OBSTACULOS = {
     hidrante: { largura: 26, altura: 46 },
     caixa: { largura: 34, altura: 34 },
     pilha_provas: { largura: 36, altura: 40 },
     relogio: { largura: 30, altura: 30 },
+    aviso_suspenso: { largura: 54, altura: 32, suspenso: true },
     maca: { largura: 50, altura: 36 },
     carrinho: { largura: 40, altura: 40 },
     porta: { largura: 40, altura: 70 },
@@ -68,7 +72,8 @@ var patricia = {
     y: PATRICIA_Y_CHAO,
     velocidadeY: 0,
     noChao: true,
-    animacaoPerna: 0
+    animacaoPerna: 0,
+    agachada: false
 };
 
 // ------------------- objetos na tela -------------------
@@ -123,6 +128,17 @@ function retangulosColidem(a, b) {
 // para a colisão ficar mais justa com o jogador)
 function obterHitboxPatricia() {
     var folga = 5;
+    if (patricia.agachada) {
+        // agachada ela "desce" o topo do corpo mantendo os pés no chão —
+        // mesmo deslocamento (PATRICIA_ALTURA - PATRICIA_ALTURA_AGACHADA)
+        // que desenharPersonagem usa pra desenhar a pose agachada no lugar certo
+        return {
+            x: patricia.x + folga / 2,
+            y: (patricia.y + (PATRICIA_ALTURA - PATRICIA_ALTURA_AGACHADA)) + folga / 2,
+            largura: PATRICIA_LARGURA - folga,
+            altura: PATRICIA_ALTURA_AGACHADA - folga
+        };
+    }
     return {
         x: patricia.x + folga / 2,
         y: (patricia.y - 12) + folga / 2,
@@ -146,10 +162,16 @@ function gerarObstaculo() {
     var tipo = sortearItem(fase.obstaculos);
     var tamanho = TAMANHOS_OBSTACULOS[tipo];
 
+    // obstáculo suspenso flutua no ar (só passa por baixo agachando);
+    // os outros ficam no chão, como sempre
+    var y = tamanho.suspenso ?
+        CHAO_Y - ALTURA_SUSPENSAO - tamanho.altura :
+        CHAO_Y - tamanho.altura;
+
     listaObstaculos.push({
         tipo: tipo,
         x: LARGURA_JOGO + 20,
-        y: CHAO_Y - tamanho.altura,
+        y: y,
         largura: tamanho.largura,
         altura: tamanho.altura
     });
@@ -203,15 +225,34 @@ function gerarItemMarco() {
 // AÇÕES DO JOGADOR
 // =====================================================================
 
-// Pular (só funciona se estiver no chão, sem pulo duplo)
+// Pular (só funciona se estiver no chão, sem pulo duplo, nem agachada)
 function pular() {
     if (!jogoEstado.rodando || jogoEstado.pausado) {
+        return;
+    }
+    if (patricia.agachada) {
         return;
     }
     if (patricia.noChao) {
         patricia.velocidadeY = FORCA_PULO;
         patricia.noChao = false;
     }
+}
+
+// Agacha (só funciona no chão, só na fase que tem temAgachar)
+function iniciarAgachar() {
+    if (!jogoEstado.rodando || jogoEstado.pausado) {
+        return;
+    }
+    if (!fases[jogoEstado.faseAtual].temAgachar || !patricia.noChao) {
+        return;
+    }
+    patricia.agachada = true;
+}
+
+// Levanta (pode ser chamada a qualquer momento, sem checagem)
+function pararAgachar() {
+    patricia.agachada = false;
 }
 
 // Disparar o laser (só existe na fase que tem temLaser: true)
@@ -261,14 +302,17 @@ function aoPressionarPular() {
 function aoSoltarPular() {
 }
 
-// Chamada ao pressionar o botão/zona de ação. Só importa na fase de
-// agachar (tarefa futura); por enquanto não faz nada.
+// Chamada ao pressionar o botão/zona de ação. Na fase de agachar, começa
+// a agachar; nas outras fases não faz nada (a ação delas é no soltar).
 function aoPressionarAcao() {
+    iniciarAgachar();
 }
 
-// Chamada ao soltar o botão/zona de ação. Dispara a ação de toque rápido
-// (laser/registrar) e, na fase de agachar (tarefa futura), levanta.
+// Chamada ao soltar o botão/zona de ação. Levanta (se estava agachada) e
+// dispara a ação de toque rápido (laser/registrar) — na fase de agachar
+// essa ação não faz nada, porque temAgachar não liga temLaser/temRegistro.
 function aoSoltarAcao() {
+    pararAgachar();
     executarAcaoDaFase();
 }
 
@@ -559,14 +603,16 @@ function prepararFase(indice) {
     patricia.velocidadeY = 0;
     patricia.noChao = true;
     patricia.animacaoPerna = 0;
+    patricia.agachada = false;
 
     atualizarHUD();
 
-    // dica de como pular, só na fase 1 e só nos primeiros segundos
-    mostrarDicaInicial(indice === 0);
-    if (indice === 0) {
+    // dica da fase, nos primeiros segundos (cada fase tem a sua, ou
+    // nenhuma — fase.dica fica undefined e mostrarDicaInicial esconde)
+    mostrarDicaInicial(fase.dica);
+    if (fase.dica) {
         setTimeout(function () {
-            mostrarDicaInicial(false);
+            mostrarDicaInicial(null);
         }, 5000);
     }
 }
@@ -787,17 +833,22 @@ function ligarControles() {
             aoPressionarPular();
         } else if (tecla === 'x' || tecla === 'X' || tecla === 'Enter') {
             executarAcaoDaFase();
+        } else if (tecla === 'ArrowDown' || tecla === 's' || tecla === 'S') {
+            iniciarAgachar();
         } else if (tecla === 'p' || tecla === 'P' || tecla === 'Escape') {
             alternarPausa();
         }
     });
 
-    // "keyup" (soltar a tecla) só importa pro pulo, que pode ser segurado
-    // (pulo carregado da fase 4); as outras teclas não precisam dele
+    // "keyup" (soltar a tecla) importa pro pulo (pode ser segurado no
+    // pulo carregado da fase 4) e pro agachar (fica agachada enquanto
+    // a tecla estiver segurada)
     document.addEventListener('keyup', function (evento) {
         var tecla = evento.key;
         if (tecla === ' ' || tecla === 'Spacebar' || tecla === 'ArrowUp' || tecla === 'w' || tecla === 'W') {
             aoSoltarPular();
+        } else if (tecla === 'ArrowDown' || tecla === 's' || tecla === 'S') {
+            pararAgachar();
         }
     });
 
