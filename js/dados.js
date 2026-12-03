@@ -689,6 +689,11 @@ var sprites = {
     }
 };
 
+// porta alta (fase 4): só passa com o pulo carregado; reaproveita o
+// mesmo desenho da porta normal — desenharSprite estica a grade pro
+// tamanho que for pedido, então só muda o tamanho (em jogo.js), não o desenho
+sprites.porta_alta = sprites.porta;
+
 // -----------------------------------------------------------------------
 // Lista das 5 fases do jogo. Cada fase tem:
 // - duracao: quantos segundos de corrida até o item do marco aparecer
@@ -712,6 +717,7 @@ var fases = [
         temLaser: false,
         temAgachar: false,
         temRegistro: false,
+        temPuloCarregado: false,
         dica: 'Aperte ESPAÇO ou toque na tela para pular',
         coletavel: { tipo: 'estrela', pontos: 10 },
         obstaculos: ['hidrante', 'caixa'],
@@ -747,6 +753,7 @@ var fases = [
         temLaser: false,
         temAgachar: true,
         temRegistro: false,
+        temPuloCarregado: false,
         dica: 'Segure o botão de AGACHAR (ou ↓ / S) para passar por baixo dos avisos suspensos',
         coletavel: { tipo: 'livro', pontos: 10 },
         obstaculos: ['pilha_provas', 'relogio', 'aviso_suspenso'],
@@ -782,6 +789,7 @@ var fases = [
         temLaser: false,
         temAgachar: false,
         temRegistro: true,
+        temPuloCarregado: false,
         dica: 'Aperte REGISTRAR (ou X / Enter) perto de um painel para registrar o dado',
         painel: { tipo: 'painel_dados', pontos: 20 },
         coletavel: { tipo: 'oculos', pontos: 10 },
@@ -818,8 +826,10 @@ var fases = [
         temLaser: false,
         temAgachar: false,
         temRegistro: false,
+        temPuloCarregado: true,
+        dica: 'Segure o botão de PULAR mais tempo para pular mais alto e vencer barreiras altas',
         coletavel: { tipo: 'anotacao', pontos: 10 },
-        obstaculos: ['porta', 'cadeado', 'placa'],
+        obstaculos: ['porta', 'cadeado', 'placa', 'porta_alta'],
         itemMarco: { tipo: 'feixe_laser', nome: 'Feixe de laser' },
         transicao: {
             fracao: 0.5,
@@ -857,6 +867,7 @@ var fases = [
         temLaser: true,
         temAgachar: false,
         temRegistro: false,
+        temPuloCarregado: false,
         coletavel: null,
         obstaculos: ['equipamento'],
         itemMarco: { tipo: 'patente', nome: 'Patente de 1988' },

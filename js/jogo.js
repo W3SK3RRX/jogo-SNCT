@@ -15,6 +15,14 @@ var ctx = canvas.getContext('2d');
 var GRAVIDADE = 2200;          // pixels por segundo ao quadrado
 var FORCA_PULO = -720;         // velocidade inicial do pulo (negativo = para cima)
 
+// pulo carregado (só na fase 4): soltar na hora dá o pulo mínimo, segurar
+// até TEMPO_MAX_CARGA_PULO segundos dá o pulo máximo. Os números vêm de
+// v = raiz(2 * GRAVIDADE * altura_desejada): mínimo limpa os obstáculos
+// "normais" da fase (até 70px), máximo limpa o obstáculo alto (110px)
+var TEMPO_MAX_CARGA_PULO = 0.35;
+var FORCA_PULO_CARREGADO_MIN = -620;
+var FORCA_PULO_CARREGADO_MAX = -780;
+
 // segundos antes do fim da fase em que paramos de gerar obstáculo novo,
 // coletável ou paciente — dá tempo de sobra pra tela ficar livre antes
 // do item do marco aparecer (ele deve vir "sem obstáculos ao redor")
@@ -42,6 +50,7 @@ var TAMANHOS_OBSTACULOS = {
     maca: { largura: 50, altura: 36 },
     carrinho: { largura: 40, altura: 40 },
     porta: { largura: 40, altura: 70 },
+    porta_alta: { largura: 40, altura: 110 },
     cadeado: { largura: 30, altura: 34 },
     placa: { largura: 50, altura: 30 },
     equipamento: { largura: 40, altura: 50 }
@@ -74,7 +83,9 @@ var patricia = {
     velocidadeY: 0,
     noChao: true,
     animacaoPerna: 0,
-    agachada: false
+    agachada: false,
+    carregandoPulo: false,
+    tempoCarregandoPulo: 0
 };
 
 // ------------------- objetos na tela -------------------
@@ -260,6 +271,36 @@ function pular() {
     }
 }
 
+// Começa a carregar o pulo (só na fase com temPuloCarregado, só no chão).
+// Nas outras fases, pula na hora, como sempre.
+function iniciarCargaPulo() {
+    if (!jogoEstado.rodando || jogoEstado.pausado) {
+        return;
+    }
+    if (!fases[jogoEstado.faseAtual].temPuloCarregado) {
+        pular();
+        return;
+    }
+    if (!patricia.noChao || patricia.carregandoPulo) {
+        return;
+    }
+    patricia.carregandoPulo = true;
+    patricia.tempoCarregandoPulo = 0;
+}
+
+// Solta o pulo carregado, com força entre o mínimo e o máximo de acordo
+// com quanto tempo ficou segurando (até o teto de TEMPO_MAX_CARGA_PULO)
+function soltarPulo() {
+    if (!patricia.carregandoPulo) {
+        return;
+    }
+    var fracao = Math.min(patricia.tempoCarregandoPulo / TEMPO_MAX_CARGA_PULO, 1);
+    var forca = FORCA_PULO_CARREGADO_MIN + (FORCA_PULO_CARREGADO_MAX - FORCA_PULO_CARREGADO_MIN) * fracao;
+    patricia.velocidadeY = forca;
+    patricia.noChao = false;
+    patricia.carregandoPulo = false;
+}
+
 // Agacha (só funciona no chão, só na fase que tem temAgachar)
 function iniciarAgachar() {
     if (!jogoEstado.rodando || jogoEstado.pausado) {
@@ -335,15 +376,16 @@ function executarAcaoDaFase() {
 }
 
 // Chamada ao pressionar o botão/zona/tecla de pular. Na fase com pulo
-// carregado (tarefa futura) vai começar a carregar em vez de pular na
-// hora; por enquanto só pula, como já era.
+// carregado começa a carregar; nas outras fases pula na hora (decidido
+// dentro de iniciarCargaPulo).
 function aoPressionarPular() {
-    pular();
+    iniciarCargaPulo();
 }
 
 // Chamada ao soltar o botão/zona/tecla de pular. Só importa na fase de
-// pulo carregado (tarefa futura); por enquanto não faz nada.
+// pulo carregado (soltarPulo não faz nada se não estava carregando).
 function aoSoltarPular() {
+    soltarPulo();
 }
 
 // Chamada ao pressionar o botão/zona de ação. Na fase de agachar, começa
@@ -412,6 +454,11 @@ function atualizar(dt) {
         if (jogoEstado.opacidadeFlash < 0) {
             jogoEstado.opacidadeFlash = 0;
         }
+    }
+
+    // acumula o tempo de carga do pulo (fase 4), até ser solto
+    if (patricia.carregandoPulo) {
+        patricia.tempoCarregandoPulo += dt;
     }
 
     // física do pulo (gravidade simples)
@@ -671,6 +718,8 @@ function prepararFase(indice) {
     patricia.noChao = true;
     patricia.animacaoPerna = 0;
     patricia.agachada = false;
+    patricia.carregandoPulo = false;
+    patricia.tempoCarregandoPulo = 0;
 
     atualizarHUD();
 
