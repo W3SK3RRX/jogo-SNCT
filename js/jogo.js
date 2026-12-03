@@ -559,7 +559,13 @@ function atualizar(dt) {
     }
     if (itemMarco) {
         itemMarco.x -= velocidade * dt;
-        if (retangulosColidem(hitboxPatricia, itemMarco)) {
+        // só checa a posição horizontal (não a vertical, como os outros
+        // itens): o item do marco não é pra ser pulado por cima nem
+        // dodgeado, sempre tem que ser pego — um pulo mal cronometrado
+        // (raro, mas já aconteceu) não pode deixar passar batido
+        var chegouNoItemMarco = hitboxPatricia.x < itemMarco.x + itemMarco.largura &&
+            hitboxPatricia.x + hitboxPatricia.largura > itemMarco.x;
+        if (chegouNoItemMarco) {
             jogoEstado.pontos += 100;
             itemMarco = null;
             jogoEstado.cartaoAberto = true;

@@ -372,7 +372,9 @@ var sprites = {
     // aviso suspenso (fase 2): fica no ar, pendurado — só passa por baixo
     // agachando; em pé ou pulando bate nele
     aviso_suspenso: {
-        paleta: { 1: cores.destaque, 2: cores.texto, n: cores.texto },
+        // cor de obstáculo (não cores.destaque), pra não parecer um
+        // coletável — o livro/anotação usam esse mesmo amarelo
+        paleta: { 1: cores.obstaculo, 2: cores.texto, n: cores.texto },
         grade: [
             "...n......n...",
             "...n......n...",
