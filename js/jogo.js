@@ -15,19 +15,13 @@ var ctx = canvas.getContext('2d');
 var GRAVIDADE = 2200;          // pixels por segundo ao quadrado
 var FORCA_PULO = -720;         // velocidade inicial do pulo (negativo = para cima)
 
-// pulo carregado (só na fase 4): soltar na hora tem que ser um pulo
-// igual ao normal (por isso o mínimo é o próprio FORCA_PULO — um toque
-// rápido não pode ficar pior que nas outras fases); segurar até
-// TEMPO_MAX_CARGA_PULO segundos dá um pulo mais forte, que só esse
-// extra vence o obstáculo alto. Não basta olhar só a altura do pulo: o
-// obstáculo também tem largura, e a Patricia precisa estar no ar alto o
-// bastante durante todo o tempo em que ele está na frente dela — por
-// isso o mínimo (igual ao pulo normal) já teria margem de sobra pra
-// vencer os obstáculos baixos de sempre (até 70px), mas fica justo
-// demais pro obstáculo alto (110px); só o máximo vence esse com folga
-var TEMPO_MAX_CARGA_PULO = 0.35;
-var FORCA_PULO_CARREGADO_MIN = FORCA_PULO;
-var FORCA_PULO_CARREGADO_MAX = -790;
+// portão (fase 4): aberto não colide, avisando ainda não colide (só
+// prepara o jogador pro fechamento), fechado colide — igual a uma
+// porta normal, com o MESMO tamanho (por isso a mesma margem de pulo
+// que porta já tem continua valendo)
+var TEMPO_PORTAO_ABERTO = 1.4;
+var TEMPO_PORTAO_AVISANDO = 0.5;
+var TEMPO_PORTAO_FECHADO = 1.2;
 
 // segundos antes do fim da fase em que paramos de gerar obstáculo novo,
 // coletável ou paciente — dá tempo de sobra pra tela ficar livre antes
@@ -64,7 +58,7 @@ var TAMANHOS_OBSTACULOS = {
     maca_oscilante: { largura: 50, altura: 36, oscila: true },
     carrinho: { largura: 40, altura: 40 },
     porta: { largura: 40, altura: 70 },
-    porta_alta: { largura: 40, altura: 110 },
+    portao: { largura: 40, altura: 70, portao: true },
     cadeado: { largura: 30, altura: 34 },
     placa: { largura: 50, altura: 30 },
     equipamento: { largura: 40, altura: 50 }
@@ -96,9 +90,7 @@ var patricia = {
     velocidadeY: 0,
     noChao: true,
     animacaoPerna: 0,
-    agachada: false,
-    carregandoPulo: false,
-    tempoCarregandoPulo: 0
+    agachada: false
 };
 
 // ------------------- objetos na tela -------------------
@@ -202,7 +194,9 @@ function gerarObstaculo() {
         oscila: !!tamanho.oscila,
         yBase: y,
         tempoVida: 0,
-        faseOscilacao: aleatorioEntre(0, Math.PI * 2)
+        faseOscilacao: aleatorioEntre(0, Math.PI * 2),
+        estadoPortao: tamanho.portao ? 'aberto' : null,
+        tempoEstado: 0
     });
 }
 
@@ -268,36 +262,6 @@ function pular() {
     }
 }
 
-// Começa a carregar o pulo (só na fase com temPuloCarregado, só no chão).
-// Nas outras fases, pula na hora, como sempre.
-function iniciarCargaPulo() {
-    if (!jogoEstado.rodando || jogoEstado.pausado) {
-        return;
-    }
-    if (!fases[jogoEstado.faseAtual].temPuloCarregado) {
-        pular();
-        return;
-    }
-    if (!patricia.noChao || patricia.carregandoPulo) {
-        return;
-    }
-    patricia.carregandoPulo = true;
-    patricia.tempoCarregandoPulo = 0;
-}
-
-// Solta o pulo carregado, com força entre o mínimo e o máximo de acordo
-// com quanto tempo ficou segurando (até o teto de TEMPO_MAX_CARGA_PULO)
-function soltarPulo() {
-    if (!patricia.carregandoPulo) {
-        return;
-    }
-    var fracao = Math.min(patricia.tempoCarregandoPulo / TEMPO_MAX_CARGA_PULO, 1);
-    var forca = FORCA_PULO_CARREGADO_MIN + (FORCA_PULO_CARREGADO_MAX - FORCA_PULO_CARREGADO_MIN) * fracao;
-    patricia.velocidadeY = forca;
-    patricia.noChao = false;
-    patricia.carregandoPulo = false;
-}
-
 // Agacha (só funciona no chão, só na fase que tem temAgachar)
 function iniciarAgachar() {
     if (!jogoEstado.rodando || jogoEstado.pausado) {
@@ -348,9 +312,6 @@ function executarAcaoDaFase() {
     }
 }
 
-// Chamada ao pressionar o botão/zona/tecla de pular. Na fase com pulo
-// carregado começa a carregar; nas outras fases pula na hora (decidido
-// dentro de iniciarCargaPulo).
 // Guardam se o botão/zona de pular e o de ação estão realmente
 // pressionados agora. Sem isso, "soltar" (mouseup/mouseleave/touchend)
 // dispararia a ação sozinho só de o ponteiro passar por cima do
@@ -360,19 +321,18 @@ function executarAcaoDaFase() {
 var pularPressionado = false;
 var acaoPressionada = false;
 
+// Chamada ao pressionar o botão/zona/tecla de pular.
 function aoPressionarPular() {
     pularPressionado = true;
-    iniciarCargaPulo();
+    pular();
 }
 
-// Chamada ao soltar o botão/zona/tecla de pular. Só importa na fase de
-// pulo carregado (soltarPulo não faz nada se não estava carregando).
+// Chamada ao soltar o botão/zona/tecla de pular.
 function aoSoltarPular() {
     if (!pularPressionado) {
         return;
     }
     pularPressionado = false;
-    soltarPulo();
 }
 
 // Chamada ao pressionar o botão/zona de ação. Na fase de agachar, começa
@@ -448,11 +408,6 @@ function atualizar(dt) {
         }
     }
 
-    // acumula o tempo de carga do pulo (fase 4), até ser solto
-    if (patricia.carregandoPulo) {
-        patricia.tempoCarregandoPulo += dt;
-    }
-
     // física do pulo (gravidade simples)
     patricia.velocidadeY += GRAVIDADE * dt;
     patricia.y += patricia.velocidadeY * dt;
@@ -522,7 +477,22 @@ function atualizar(dt) {
                 AMPLITUDE_OSCILACAO * Math.sin(obstaculo.tempoVida * VELOCIDADE_OSCILACAO + obstaculo.faseOscilacao);
         }
 
-        if (!jogoEstado.invencivel && retangulosColidem(hitboxPatricia, obstaculo)) {
+        if (obstaculo.estadoPortao) {
+            obstaculo.tempoEstado += dt;
+            if (obstaculo.estadoPortao === 'aberto' && obstaculo.tempoEstado >= TEMPO_PORTAO_ABERTO) {
+                obstaculo.estadoPortao = 'avisando';
+                obstaculo.tempoEstado = 0;
+            } else if (obstaculo.estadoPortao === 'avisando' && obstaculo.tempoEstado >= TEMPO_PORTAO_AVISANDO) {
+                obstaculo.estadoPortao = 'fechado';
+                obstaculo.tempoEstado = 0;
+            } else if (obstaculo.estadoPortao === 'fechado' && obstaculo.tempoEstado >= TEMPO_PORTAO_FECHADO) {
+                obstaculo.estadoPortao = 'aberto';
+                obstaculo.tempoEstado = 0;
+            }
+        }
+
+        var portaoColide = !obstaculo.estadoPortao || obstaculo.estadoPortao === 'fechado';
+        if (!jogoEstado.invencivel && portaoColide && retangulosColidem(hitboxPatricia, obstaculo)) {
             perderVida();
         }
         if (obstaculo.x + obstaculo.largura < 0) {
@@ -693,8 +663,6 @@ function prepararFase(indice) {
     patricia.noChao = true;
     patricia.animacaoPerna = 0;
     patricia.agachada = false;
-    patricia.carregandoPulo = false;
-    patricia.tempoCarregandoPulo = 0;
 
     atualizarHUD();
 
@@ -835,7 +803,7 @@ function lerControleDeJogo() {
 
     // "clicouX" só é true no exato quadro em que o botão foi apertado;
     // "soltouX" só é true no exato quadro em que o botão foi solto (usado
-    // pelo pulo carregado e pelo agachar, que precisam saber a hora de soltar)
+    // pelo agachar, que precisa saber a hora certa de levantar)
     var clicouA = apertadoA && !controleBotoesAnteriores.a;
     var soltouA = !apertadoA && controleBotoesAnteriores.a;
     var clicouX = apertadoX && !controleBotoesAnteriores.x;
@@ -944,9 +912,9 @@ function ligarControles() {
         }
     });
 
-    // "keyup" (soltar a tecla) importa pro pulo (pode ser segurado no
-    // pulo carregado da fase 4) e pro agachar (fica agachada enquanto
-    // a tecla estiver segurada)
+    // "keyup" (soltar a tecla) importa pro pulo (só pra limpar o flag de
+    // pressionado) e pro agachar (fica agachada enquanto a tecla estiver
+    // segurada, levanta ao soltar)
     document.addEventListener('keyup', function (evento) {
         var tecla = evento.key;
         if (tecla === ' ' || tecla === 'Spacebar' || tecla === 'ArrowUp' || tecla === 'w' || tecla === 'W') {
@@ -957,7 +925,7 @@ function ligarControles() {
     });
 
     // botão/zona de pular: reage a pressionar e soltar (não só clicar),
-    // pra dar tempo de segurar mais ou menos no pulo carregado da fase 4
+    // pra "soltar" só contar quando teve um "pressionar" de verdade antes
     document.getElementById('toque-esquerda').addEventListener('mousedown', aoPressionarPular);
     document.getElementById('toque-esquerda').addEventListener('touchstart', aoPressionarPular);
     document.getElementById('toque-esquerda').addEventListener('mouseup', aoSoltarPular);

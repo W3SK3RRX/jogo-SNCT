@@ -675,10 +675,13 @@ var sprites = {
 // posição (em jogo.js), que passa a balançar em vez de ficar fixa
 sprites.maca_oscilante = sprites.maca;
 
-// porta alta (fase 4): só passa com o pulo carregado; reaproveita o
-// mesmo desenho da porta normal — desenharSprite estica a grade pro
-// tamanho que for pedido, então só muda o tamanho (em jogo.js), não o desenho
-sprites.porta_alta = sprites.porta;
+// portão (fase 4): mesmo desenho da porta normal, só trocando a cor
+// conforme o estado — aberto (cinza apagado, não colide), avisando
+// (amarelo, ainda não colide, mas já mostra que vai fechar) e fechado
+// (igual à porta normal, colide)
+sprites.portaoAberto = { paleta: { 1: cores.vidaVazia, 2: cores.vidaVazia, 3: cores.vidaVazia, n: cores.vidaVazia }, grade: sprites.porta.grade };
+sprites.portaoAvisando = { paleta: { 1: cores.destaque, 2: cores.obstaculo, 3: cores.destaque, n: cores.texto }, grade: sprites.porta.grade };
+sprites.portaoFechado = sprites.porta;
 
 // -----------------------------------------------------------------------
 // Lista das 5 fases do jogo. Cada fase tem:
@@ -702,7 +705,6 @@ var fases = [
         velocidade: 315,
         temLaser: false,
         temAgachar: false,
-        temPuloCarregado: false,
         dica: 'Aperte ESPAÇO ou toque na tela para pular',
         coletavel: { tipo: 'estrela', pontos: 10 },
         obstaculos: ['hidrante', 'caixa'],
@@ -737,7 +739,6 @@ var fases = [
         velocidade: 355,
         temLaser: false,
         temAgachar: true,
-        temPuloCarregado: false,
         dica: 'Segure o botão de AGACHAR (ou ↓ / S) para passar por baixo dos avisos suspensos',
         coletavel: { tipo: 'livro', pontos: 10 },
         obstaculos: ['pilha_provas', 'relogio', 'aviso_suspenso'],
@@ -772,7 +773,6 @@ var fases = [
         velocidade: 370,
         temLaser: false,
         temAgachar: false,
-        temPuloCarregado: false,
         coletavel: { tipo: 'oculos', pontos: 10 },
         obstaculos: ['maca', 'carrinho', 'maca_oscilante'],
         itemMarco: { tipo: 'prancheta', nome: 'Prancheta com os dados' },
@@ -806,10 +806,8 @@ var fases = [
         velocidade: 405,
         temLaser: false,
         temAgachar: false,
-        temPuloCarregado: true,
-        dica: 'Segure o botão de PULAR mais tempo para pular mais alto e vencer barreiras altas',
         coletavel: { tipo: 'anotacao', pontos: 10 },
-        obstaculos: ['porta', 'cadeado', 'placa', 'porta_alta'],
+        obstaculos: ['porta', 'cadeado', 'placa', 'portao'],
         itemMarco: { tipo: 'feixe_laser', nome: 'Feixe de laser' },
         transicao: {
             fracao: 0.5,
@@ -846,7 +844,6 @@ var fases = [
         velocidade: 360,
         temLaser: true,
         temAgachar: false,
-        temPuloCarregado: false,
         coletavel: null,
         obstaculos: ['equipamento'],
         itemMarco: { tipo: 'patente', nome: 'Patente de 1988' },

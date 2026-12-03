@@ -4,7 +4,7 @@ Jogo educativo sobre a vida de **Patricia Era Bath**, feito para a SNCT. É um
 "jogo do dinossauro" com 5 fases: a Patricia corre sozinha e o jogador
 **pula** para desviar de obstáculos e pegar itens — e cada fase de 2 a 4
 soma um elemento novo (agachar na fase 2, uma maca que balança na fase 3,
-pulo carregado na fase 4), além do laser da fase 5.
+um portão que abre e fecha na fase 4), além do laser da fase 5.
 
 ## Como abrir o jogo
 
@@ -17,16 +17,15 @@ instalar nada. Funciona no notebook, no celular e no computador do estande.
 |---|---|---|---|
 | Pular | Espaço, ↑ ou W | Botão "PULAR" ou metade esquerda da tela | Botão A (Xbox) / Cross (PlayStation) |
 | Agachar (só na fase 2) | Segurar ↓ ou S | Segurar o botão "AGACHAR" ou a metade direita da tela | Segurar D-pad para baixo |
-| Pulo carregado (só na fase 4) | Segurar o botão/tecla de pular mais tempo pula mais alto | (mesmo gesto, no botão "PULAR"/metade esquerda) | (mesmo gesto, segurando o botão A) |
 | Laser (só na fase 5) | X ou Enter | Botão "LASER" ou metade direita da tela | Botão X (Xbox) / Square (PlayStation) |
 | Pausar | P ou Esc | Botão de pausa (canto superior direito) | Start / Options |
 
-As mecânicas de agachar e laser são **exclusivas de cada fase** (cada uma
-liga um flag diferente em `fases`, dentro de `js/dados.js`: `temAgachar`,
-`temLaser`) — por isso usam o mesmo botão/zona da direita, só trocando de
-rótulo (`atualizarHUD`, em `js/telas.js`). O pulo carregado é parecido, mas
-no próprio botão de pular (`temPuloCarregado`). A maca oscilante da fase 3
-não precisa de nenhum botão — é só mais um tipo de obstáculo.
+A mecânica de agachar é **exclusiva da fase 2** (um flag `temAgachar` em
+`fases`, dentro de `js/dados.js`) — por isso usa o mesmo botão/zona da
+direita do laser (`fase.temLaser`), só trocando de rótulo (`atualizarHUD`,
+em `js/telas.js`). A maca oscilante da fase 3 e o portão da fase 4 não
+precisam de nenhum botão — são só tipos de obstáculo novos (`gerarObstaculo`/
+`atualizar`, em `js/jogo.js`).
 
 No celular, ao apertar "Jogar"/"Tentar de novo"/"Jogar de novo" o jogo também
 pede pro navegador entrar em **tela cheia** (função `tentarTelaCheia` em
