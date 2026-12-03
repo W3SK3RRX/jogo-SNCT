@@ -988,6 +988,7 @@ function ligarControles() {
         } else if (tecla === 'x' || tecla === 'X' || tecla === 'Enter') {
             executarAcaoDaFase();
         } else if (tecla === 'ArrowDown' || tecla === 's' || tecla === 'S') {
+            evento.preventDefault(); // ArrowDown rola a página se não travar aqui
             iniciarAgachar();
         } else if (tecla === 'p' || tecla === 'P' || tecla === 'Escape') {
             alternarPausa();
