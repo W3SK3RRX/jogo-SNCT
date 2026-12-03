@@ -184,7 +184,6 @@ html, body {
     width: 100%;
     width: min(100%, calc(100vh * 800 / 450));
     width: min(100%, calc(100dvh * 800 / 450));
-    max-width: 900px;
     aspect-ratio: 800 / 450;
     margin: 0 auto;
     background: #000;
